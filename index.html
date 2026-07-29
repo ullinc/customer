@@ -774,6 +774,22 @@ function startApp(cfg) {
   };
 
   // HISTORY
+  var histDayText={};
+  window.copyDay=function(dt){
+    var txt=histDayText[dt]||'';
+    if(!txt){toast('복사할 내역이 없어요');return}
+    function done(){toast('복사했어요')}
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(done).catch(function(){fallback(txt,done)});
+    }else{fallback(txt,done)}
+  };
+  function fallback(txt,cb){
+    var ta=document.createElement('textarea');
+    ta.value=txt;ta.style.position='fixed';ta.style.left='-9999px';
+    document.body.appendChild(ta);ta.focus();ta.select();
+    try{document.execCommand('copy');cb()}catch(e){toast('복사 실패')}
+    document.body.removeChild(ta);
+  }
   window.setSeg=function(btn,seg){
     histSeg=seg;
     var bs=document.querySelectorAll('.seg-btn');for(var i=0;i<bs.length;i++)bs[i].classList.remove('on');
@@ -811,6 +827,7 @@ function startApp(cfg) {
     if(!dates.length){body.innerHTML='<div class="empty"><div class="empty-ic">📭</div><div class="empty-txt">'+(hq?'검색 결과가 없어요':'내역이 없어요')+'</div></div>';return}
     body.innerHTML=dates.map(function(dt){
       var ds2=byD[dt].slice().sort(function(a,b){var ta=a.createdAt&&a.createdAt.seconds?a.createdAt.seconds:0;var tb=b.createdAt&&b.createdAt.seconds?b.createdAt.seconds:0;return ta-tb});
+      histDayText[dt]=ds2.map(function(o){return (o.company+' '+(o.lines||[]).join(' / ')).trim()}).join('\n');
       var label=dt===todayStr()?'오늘 ('+fd(dt)+')':fd(dt);
       var rows=ds2.map(function(o){
         return'<div class="hist-row" style="cursor:pointer;position:relative" onclick="openEdit(\''+o.id+'\')">'
@@ -821,7 +838,11 @@ function startApp(cfg) {
         +'</div>';
       }).join('');
       return'<div class="day-group">'
-        +'<div class="day-header"><span class="day-label">'+label+'</span><span class="day-count">'+ds2.length+'건</span></div>'
+        +'<div class="day-header"><span class="day-label">'+label+'</span>'
+          +'<span style="display:flex;align-items:center;gap:8px">'
+            +'<button class="text-btn" style="color:var(--amber);background:var(--abg)" onclick="copyDay(\''+dt+'\')">📋 복사</button>'
+            +'<span class="day-count">'+ds2.length+'건</span>'
+          +'</span></div>'
         +'<div class="hist-rows">'+rows+'</div>'
       +'</div>';
     }).join('');
