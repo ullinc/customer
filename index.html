@@ -1,2761 +1,1042 @@
 <!DOCTYPE html>
-<!-- saved from url=(0068)file:///C:/Users/%EB%B0%95%EB%B2%94%EC%B0%BD/Downloads/index_16.html -->
+<!-- saved from url=(0068)file:///C:/Users/%EB%B0%95%EB%B2%94%EC%B0%BD/Downloads/index_22.html -->
 <html lang="ko"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
 
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-<title>ULL · 로스팅 프로파일</title>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23b87020'/%3E%3Cpath d='M10 22C18 30 20 40 28 40C38 40 40 20 54 14' fill='none' stroke='%23fff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='28' cy='40' r='3.2' fill='%23fff'/%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#faf8f3">
+<title>주문관리</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23b6772a'/%3E%3Cpath d='M32 12L52 22V44L32 54L12 44V22Z' fill='none' stroke='%23fff' stroke-width='4' stroke-linejoin='round'/%3E%3Cpath d='M12 22L32 32L52 22M32 32V54' fill='none' stroke='%23fff' stroke-width='4' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com/">
+<link href="./index_files/css2" rel="stylesheet">
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Noto+Sans+KR:wght@400;500;700&display=swap');
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#faf8f3;
+  --bg2:#ffffff;
+  --bg3:#f6f3ec;
+  --bg4:#efece3;
+  --border:rgba(60,50,30,0.09);
+  --border2:rgba(60,50,30,0.16);
+  --text:#2b2620;
+  --t2:#7a7468;
+  --t3:#aba596;
+  --green:#3f8f4f;
+  --gbg:rgba(63,143,79,0.10);
+  --gdk:#2c6e3a;
+  --amber:#c0822c;
+  --abg:#fbf4e6;
+  --adk:#8a5e1a;
+  --blue:#3a6fae;
+  --bbg:rgba(58,111,174,0.10);
+  --accent:#b6772a;
+  --mono:'IBM Plex Mono',monospace;
+  --tab:58px;
+  --sb:env(safe-area-inset-bottom,0px);
+  --st:env(safe-area-inset-top,0px);
+  --r:14px;--rs:10px;
+}
+html,body{height:100%;font-family:'Noto Sans KR',sans-serif;background:var(--bg);color:var(--text);overflow:hidden}
+.shell{display:flex;flex-direction:column;height:100dvh}
 
-  :root {
-    --bg: #f7f5f2;
-    --surface: #ffffff;
-    --surface2: #f0ede8;
-    --border: #e2ddd6;
-    --border2: #ccc8c0;
-    --text: #1a1814;
-    --text2: #6b6760;
-    --text3: #a8a49e;
-    --accent: #b87020;
-    --accent2: #8f5518;
-    --red: #c03030;
-    --green: #2e7d50;
-    --blue: #2060a8;
-    --mono: 'DM Mono', monospace;
-    --sans: 'Noto Sans KR', sans-serif;
-  }
+.tabbar-wrap{flex-shrink:0;background:var(--bg2);border-top:1px solid var(--border)}
+/* TOPBAR */
+.topbar{
+  flex-shrink:0;background:var(--bg2);
+  border-bottom:1px solid var(--border);
+  padding-top:var(--st);
+}
+.topbar-inner{
+  max-width:600px;margin:0 auto;
+  padding:16px 20px 14px;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.brand{font-size:18px;font-weight:700;color:var(--accent);letter-spacing:-0.01em}
+.brand span{color:var(--t3);font-weight:500;margin-left:4px}
+.sync{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.sync-dot{width:8px;height:8px;border-radius:50%;background:var(--green)}
+.sync-txt{font-size:12px;color:var(--t2);font-weight:500}
+.date-badge{
+  font-family:var(--mono);font-size:12px;font-weight:500;
+  color:var(--t2);background:var(--bg3);
+  border:1px solid var(--border);border-radius:20px;
+  padding:5px 12px;white-space:nowrap;letter-spacing:0.02em;
+}
 
-  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-  body { background: var(--bg); color: var(--text); font-family: var(--sans); min-height: 100vh; }
+/* PAGES */
+.pages{flex:1;overflow:hidden;position:relative}
+.page{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;
+  opacity:0;pointer-events:none;transition:opacity .15s;
+  padding-bottom:calc(var(--tab)+var(--sb)+16px)}
+.page.active{opacity:1;pointer-events:all}
+.page-inner{max-width:600px;margin:0 auto;width:100%}
 
-  .header {
-    position: sticky; top: 0; z-index: 50;
-    background: var(--surface);
-    border-bottom: 1px solid var(--border);
-    padding: 14px 16px 12px;
-    display: flex; align-items: center; justify-content: space-between;
-  }
-  .logo { font-family: var(--mono); font-size: 13px; color: var(--accent); letter-spacing: .06em; }
-  .logo span { color: var(--text3); }
-  .header-right { display: flex; align-items: center; gap: 10px; }
-  .sync-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--text3); transition: background .3s; }
-  .sync-dot.ok { background: var(--green); }
-  .sync-dot.err { background: var(--red); }
-  .sync-label { font-size: 11px; color: var(--text3); font-family: var(--mono); }
+/* TABBAR */
+.tabbar{
+  flex-shrink:0;height:calc(var(--tab)+var(--sb));
+  display:flex;align-items:flex-start;padding-top:8px;padding-bottom:var(--sb);
+  max-width:600px;margin:0 auto;width:100%;
+}
+.tab-btn{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;
+  cursor:pointer;border:none;background:none;padding:0;color:var(--t3);transition:color .14s}
+.tab-btn.active{color:var(--accent)}
+.tab-icon{font-size:20px;line-height:1}
+.tab-label{font-size:10px;font-weight:500;font-family:var(--mono);letter-spacing:0.04em}
 
-  .tabs {
-    display: flex;
-    border-bottom: 1px solid var(--border);
-    padding: 0 16px;
-    background: var(--surface);
-    position: sticky; top: 49px; z-index: 40;
-  }
-  .tab {
-    flex: 1; padding: 11px 0; font-size: 13px; font-family: var(--mono);
-    color: var(--text3); border: none; background: none; cursor: pointer;
-    border-bottom: 2px solid transparent; transition: all .15s; margin-bottom: -1px;
-    letter-spacing: .04em;
-  }
-  .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+/* STATS */
+.stats-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:14px 14px 6px}
+.stat-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:15px 16px;box-shadow:0 1px 2px rgba(60,50,30,0.03)}
+.stat-label{font-size:10px;font-weight:500;color:var(--t3);margin-bottom:6px;
+  font-family:var(--mono);letter-spacing:0.06em;text-transform:uppercase}
+.stat-val{font-size:28px;font-weight:700;color:var(--text);letter-spacing:-0.03em;font-family:var(--mono)}
+.stat-val.g{color:var(--green)}
 
-  .content { padding: 16px; max-width: 500px; margin: 0 auto; padding-bottom: 80px; }
+/* SEC HEAD */
+.sec-head{display:flex;align-items:center;justify-content:space-between;padding:16px 16px 10px}
+.sec-label{font-size:11px;font-weight:600;color:var(--t2);
+  font-family:var(--mono);letter-spacing:0.06em;text-transform:uppercase}
+.text-btn{font-size:12px;color:var(--green);font-weight:600;border:none;background:none;
+  cursor:pointer;padding:5px 10px;border-radius:7px;font-family:'Noto Sans KR',sans-serif;
+  background:var(--gbg);transition:opacity .12s}
+.text-btn:active{opacity:.7}
 
-  .item-card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    margin-bottom: 12px;
-    overflow: hidden;
-  }
-  .item-head {
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 13px 14px 11px;
-    border-bottom: 1px solid var(--border);
-  }
-  .item-name { font-size: 15px; font-weight: 500; letter-spacing: -.01em; }
-  .item-name-wrap { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
-  .item-blend { font-size: 11px; color: var(--text2); font-family: var(--mono); line-height: 1.4; }
-  .item-input { font-size: 12px; color: var(--accent2); font-family: var(--mono); font-weight: 500; margin-left: 7px; }
-  .item-btns { display: flex; gap: 2px; }
-  .icon-btn {
-    width: 32px; height: 32px; border-radius: 6px;
-    border: none; background: none; color: var(--text3);
-    cursor: pointer; display: flex; align-items: center; justify-content: center;
-    font-size: 17px; transition: all .1s;
-  }
-  .icon-btn:hover { background: var(--surface2); color: var(--text); }
-  .icon-btn:active { transform: scale(.93); }
+/* SEARCH */
+.search-outer{padding:0 14px 10px;position:relative}
+.search-ic{position:absolute;left:26px;top:50%;transform:translateY(-50%);
+  font-size:14px;color:var(--t3);pointer-events:none}
+.search-inp{
+  width:100%;padding:10px 14px 10px 36px;
+  background:var(--bg3);border:1px solid var(--border2);
+  border-radius:var(--rs);font-size:13px;color:var(--text);
+  font-family:'Noto Sans KR',sans-serif;outline:none;
+}
+.search-inp::placeholder{color:var(--t3)}
 
-  .log-table { width: 100%; }
-  .log-thead { display: grid; grid-template-columns: 90px 90px 52px 1fr; gap: 0; padding: 7px 14px 5px; }
-  .log-thead span { font-size: 10px; color: var(--text3); font-family: var(--mono); letter-spacing: .06em; text-transform: uppercase; }
-  .log-thead span:last-child { text-align: right; }
+/* ORDER LIST */
+.order-list{padding:0 14px 10px;display:flex;flex-direction:column;gap:7px}
+.order-card{
+  background:var(--bg2);border:1px solid var(--border);
+  border-radius:var(--r);padding:14px 15px;
+  display:flex;align-items:center;gap:12px;
+  cursor:pointer;position:relative;transition:opacity .18s;
+  box-shadow:0 1px 2px rgba(60,50,30,0.03);
+}
+.order-card.done{opacity:.35}
+.order-card.done .oc-co{text-decoration:line-through;color:var(--t3)}
+.cb{
+  width:22px;height:22px;border-radius:6px;
+  border:2px solid var(--border2);background:transparent;
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;cursor:pointer;font-size:12px;transition:all .13s;
+}
+.cb.on{background:var(--green);border-color:var(--green);color:#fff}
+.oc-body{flex:1;min-width:0;overflow:hidden}
+.oc-row{display:flex;align-items:baseline;gap:8px;overflow:hidden}
+.oc-co{font-size:15px;font-weight:700;white-space:nowrap;flex-shrink:0;color:var(--text)}
+.oc-lines{font-size:12px;color:var(--t2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.oc-memo{font-size:11px;color:var(--t3);margin-top:4px;font-family:var(--mono)}
+.del-btn{position:absolute;top:10px;right:11px;font-size:14px;color:var(--t3);
+  border:none;background:none;cursor:pointer;padding:4px;transition:color .12s}
+.del-btn:active{color:var(--text)}
 
-  .log-row {
-    display: grid; grid-template-columns: 90px 90px 52px 1fr;
-    padding: 7px 14px; align-items: center;
-    border-top: 1px solid var(--border);
-    transition: background .1s; cursor: pointer;
-  }
-  .log-row:active { background: var(--surface2); }
-  .log-val { font-family: var(--mono); font-size: 12px; color: var(--text); }
-  .log-dtr { font-family: var(--mono); font-size: 12px; color: var(--accent); font-weight: 500; }
-  .log-meta { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
-  .log-date { font-size: 10px; color: var(--blue); font-family: var(--mono); font-weight: 500; }
-  .log-weight { font-size: 10px; color: var(--green); font-family: var(--mono); font-weight: 500; }
+/* FAB */
+.fab{
+  position:fixed;bottom:calc(var(--tab)+var(--sb)+16px);
+  right:max(16px,calc(50% - 284px));
+  width:50px;height:50px;
+  background:var(--green);color:#fff;
+  border-radius:14px;border:none;font-size:24px;
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;box-shadow:0 4px 18px rgba(22,145,106,0.25);
+  transition:transform .12s;z-index:40;font-weight:700;
+}
+.fab:active{transform:scale(.91)}
 
-  .flag { display: inline-block; font-size: 9px; font-family: var(--mono); padding: 1px 4px; border-radius: 3px; margin-left: 3px; font-weight: 500; }
-  .flag-d { background: rgba(192,48,48,.1); color: var(--red); border: 1px solid rgba(192,48,48,.25); }
-  .flag-r { background: rgba(46,125,80,.1); color: var(--green); border: 1px solid rgba(46,125,80,.25); }
-  .flag-best { background: rgba(184,112,32,.12); color: var(--accent); border: 1px solid rgba(184,112,32,.3); }
-  .flag-first { background: rgba(32,96,168,.1); color: var(--blue); border: 1px solid rgba(32,96,168,.28); }
+/* HISTORY */
+.seg{display:flex;margin:14px 14px 0;background:var(--bg3);border-radius:10px;padding:3px;gap:2px}
+.seg-btn{flex:1;font-size:12px;padding:7px 0;text-align:center;border-radius:8px;
+  cursor:pointer;color:var(--t2);border:none;background:none;font-weight:500;
+  transition:all .13s;font-family:var(--mono);}
+.seg-btn.on{background:var(--bg2);color:var(--accent);border:1px solid var(--border2);font-weight:700;box-shadow:0 1px 2px rgba(60,50,30,0.04)}
+.date-picker-row{display:none;padding:10px 14px 0;gap:8px;align-items:center}
+.date-picker-row.show{display:flex}
+.date-inp{flex:1;padding:9px 11px;background:var(--bg3);border:1px solid var(--border2);
+  border-radius:var(--rs);font-size:12px;color:var(--text);
+  font-family:var(--mono);outline:none;color-scheme:light}
+.hist-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px 14px 4px}
+.hstat{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:15px 16px;box-shadow:0 1px 2px rgba(60,50,30,0.03)}
+.hstat-label{font-size:10px;font-weight:500;color:var(--t3);margin-bottom:5px;
+  font-family:var(--mono);letter-spacing:0.06em;text-transform:uppercase}
+.hstat-val{font-size:22px;font-weight:700;letter-spacing:-0.02em;font-family:var(--mono);color:var(--text)}
+.day-group{margin:0 14px}
+.day-header{display:flex;align-items:center;justify-content:space-between;padding:16px 0 8px}
+.day-label{font-size:11px;font-weight:600;color:var(--t2);font-family:var(--mono)}
+.day-count{font-size:11px;color:var(--t3);font-family:var(--mono)}
+.hist-rows{display:flex;flex-direction:column;gap:6px;margin-bottom:4px}
+.hist-row{display:flex;align-items:center;gap:10px;padding:11px 14px;
+  background:var(--bg2);border:1px solid var(--border);border-radius:var(--rs)}
+.hdot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.hdot.done{background:var(--green)}.hdot.pend{background:var(--bg4);border:1px solid var(--border2)}
+.hm{flex:1;min-width:0}
+.hm-co{font-size:13px;font-weight:600;color:var(--text)}
+.hm-it{font-size:11px;color:var(--t2);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:var(--mono)}
 
-  .memo-row {
-    padding: 6px 14px;
-    border-top: 1px solid var(--border);
-    background: #fffbf2;
-    font-size: 12px; color: var(--text2);
-    font-style: italic; display: flex; gap: 6px; align-items: flex-start;
-  }
-  .memo-icon { color: var(--accent); font-size: 13px; flex-shrink: 0; margin-top: 1px; }
+/* CLIENTS */
+.cl-toolbar{padding:12px 14px 8px;display:flex;align-items:center;justify-content:space-between}
+.btn-row{display:flex;gap:7px;align-items:center}
+.outline-btn{font-size:11px;color:var(--blue);font-weight:600;
+  border:1px solid rgba(74,143,212,.25);background:var(--bbg);
+  border-radius:7px;padding:6px 11px;cursor:pointer;font-family:var(--mono);letter-spacing:0.03em}
+.upload-panel{margin:0 14px 10px;background:var(--bbg);
+  border:1px solid rgba(74,143,212,.2);border-radius:var(--r);padding:14px;display:none}
+.upload-panel.show{display:block}
+.upload-drop{border:2px dashed rgba(74,143,212,.25);border-radius:9px;padding:20px;
+  text-align:center;cursor:pointer;background:rgba(74,143,212,.05)}
+.upload-drop-text{font-size:12px;color:var(--blue);font-weight:500;font-family:var(--mono)}
+.upload-drop-sub{font-size:10px;color:var(--t3);margin-top:4px;font-family:var(--mono)}
+.cl-list{padding:0 14px 10px;display:flex;flex-direction:column;gap:7px}
+.cl-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);
+  padding:14px 15px;display:flex;align-items:center;gap:12px;position:relative;box-shadow:0 1px 2px rgba(60,50,30,0.03)}
+.av{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;
+  justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;font-family:var(--mono)}
+.cl-info{flex:1;min-width:0}
+.cl-name{font-size:14px;font-weight:700;color:var(--text)}
+.cl-items{font-size:11px;color:var(--t2);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:var(--mono)}
+.freq{display:inline-block;font-size:10px;padding:2px 7px;border-radius:20px;margin-top:4px;font-weight:600;font-family:var(--mono)}
+.fh{background:var(--gbg);color:var(--green)}
+.fm{background:var(--abg);color:var(--amber)}
+.fl{background:var(--bg3);color:var(--t2)}
+.cl-right{text-align:right;flex-shrink:0}
+.cl-cnt{font-size:15px;font-weight:700;font-family:var(--mono);color:var(--text)}
+.cl-last{font-size:10px;color:var(--t3);margin-top:3px;font-family:var(--mono)}
+.cl-del{position:absolute;top:8px;right:10px;font-size:14px;color:var(--t3);border:none;background:none;cursor:pointer;padding:4px}
 
-  .more-row { padding: 8px 14px; border-top: 1px solid var(--border); }
-  .more-btn {
-    font-size: 11px; color: var(--text3); background: none; border: none;
-    cursor: pointer; font-family: var(--mono); letter-spacing: .04em;
-    text-decoration: underline; padding: 0;
-  }
-  .more-btn:hover { color: var(--text2); }
+/* BLEND */
+.blend-list{padding:0 14px 10px;display:flex;flex-direction:column;gap:7px}
+.blend-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);
+  padding:15px 16px;cursor:pointer;position:relative;box-shadow:0 1px 2px rgba(60,50,30,0.03)}
+.blend-name{font-size:14px;font-weight:700;color:var(--text);margin-bottom:10px}
+.blend-bars{display:flex;flex-direction:column;gap:6px}
+.bbar-row{display:flex;align-items:center;gap:9px}
+.bbar-label{font-size:11px;color:var(--t2);width:80px;flex-shrink:0;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:var(--mono)}
+.bbar-track{flex:1;height:7px;background:var(--bg4);border-radius:4px;overflow:hidden}
+.bbar-fill{height:100%;border-radius:4px}
+.bbar-pct{font-size:11px;color:var(--t2);width:32px;text-align:right;flex-shrink:0;font-family:var(--mono)}
+.blend-del{position:absolute;top:10px;right:12px;font-size:14px;color:var(--t3);
+  border:none;background:none;cursor:pointer;padding:4px}
 
-  .add-item-btn {
-    width: 100%; padding: 13px; border: 1px dashed var(--border2);
-    border-radius: 10px; background: none; color: var(--text3);
-    font-size: 13px; cursor: pointer; font-family: var(--sans);
-    display: flex; align-items: center; justify-content: center; gap: 6px;
-    transition: all .15s;
-  }
-  .add-item-btn:hover { border-color: var(--accent); color: var(--accent); }
-  .add-item-btn:active { transform: scale(.98); }
+/* MODAL */
+.overlay{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,0.35);
+  display:flex;align-items:flex-end;opacity:0;pointer-events:none;transition:opacity .18s}
+.overlay.show{opacity:1;pointer-events:all}
+.sheet{background:var(--bg2);border-radius:18px 18px 0 0;border-top:1px solid var(--border);
+  padding:16px 18px calc(20px + var(--sb));width:100%;
+  transform:translateY(36px);transition:transform .24s cubic-bezier(.32,.72,0,1);
+  max-height:92dvh;overflow-y:auto}
+.overlay.show .sheet{transform:translateY(0)}
+.sheet-handle{width:36px;height:4px;background:var(--bg4);border-radius:2px;margin:0 auto 16px}
+.sheet-title{font-size:15px;font-weight:700;margin-bottom:16px;color:var(--text)}
+.field{margin-bottom:13px}
+.field label{font-size:10px;font-weight:600;color:var(--t3);display:block;margin-bottom:5px;
+  letter-spacing:0.07em;font-family:var(--mono);text-transform:uppercase}
+.field input,.field textarea{
+  width:100%;padding:10px 12px;
+  background:var(--bg3);border:1px solid var(--border2);
+  border-radius:var(--rs);font-size:14px;color:var(--text);
+  font-family:'Noto Sans KR',sans-serif;outline:none;-webkit-appearance:none;
+  color-scheme:light;
+}
+.field input::placeholder,.field textarea::placeholder{color:var(--t3)}
+.field textarea{resize:none}
+.sheet-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:8px}
+.btn-cancel{padding:12px;border-radius:var(--rs);background:var(--bg3);color:var(--t2);
+  border:1px solid var(--border2);font-size:13px;font-weight:500;cursor:pointer;font-family:'Noto Sans KR',sans-serif}
+.btn-save{padding:12px;border-radius:var(--rs);background:var(--green);color:#fff;
+  border:none;font-size:13px;font-weight:700;cursor:pointer;font-family:'Noto Sans KR',sans-serif}
 
-  .empty { text-align: center; padding: 40px 16px; color: var(--text3); font-size: 13px; }
+/* AUTOCOMPLETE */
+.co-suggest{display:none;position:absolute;left:0;right:0;top:calc(100% + 3px);
+  background:var(--bg3);border:1px solid var(--border2);border-radius:var(--rs);
+  z-index:200;max-height:180px;overflow-y:auto;box-shadow:0 6px 20px rgba(0,0,0,0.12)}
+.co-si{padding:10px 14px;font-size:13px;cursor:pointer;
+  border-bottom:1px solid var(--border);color:var(--text)}
+.co-si:last-child{border-bottom:none}
+.co-si:active{background:var(--bg4)}
 
-  .settings-card {
-    background: #fffbf5; border: 1px solid #e8d8b8;
-    border-radius: 10px; margin-bottom: 16px; overflow: hidden;
-  }
-  .settings-head {
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 11px 14px; border-bottom: 1px solid #ede0c8;
-  }
-  .settings-title { font-size: 13px; font-weight: 500; color: var(--accent2); font-family: var(--mono); letter-spacing: .04em; display: flex; align-items: center; gap: 6px; }
-  .settings-body { padding: 12px 14px; }
-  .settings-group { margin-bottom: 12px; }
-  .settings-group:last-child { margin-bottom: 0; }
-  .settings-group-label { font-size: 10px; color: var(--text3); font-family: var(--mono); letter-spacing: .06em; text-transform: uppercase; margin-bottom: 6px; }
-  .settings-vals { display: flex; flex-wrap: wrap; gap: 8px; }
-  .settings-val { background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 5px 10px; font-size: 12px; font-family: var(--mono); display: flex; gap: 6px; align-items: baseline; }
-  .settings-val .k { color: var(--text3); font-size: 10px; }
-  .settings-val .v { color: var(--text); font-weight: 500; }
+/* BLEND RATIO */
+.ratio-rows{display:flex;flex-direction:column;gap:8px;margin-bottom:6px}
+.ratio-row{display:flex;align-items:center;gap:7px}
+.ri-name{flex:2;padding:9px 11px;background:var(--bg3);border:1px solid var(--border2);
+  border-radius:8px;font-size:13px;font-family:'Noto Sans KR',sans-serif;outline:none;color:var(--text)}
+.ri-pct{flex:1;padding:9px 11px;background:var(--bg3);border:1px solid var(--border2);
+  border-radius:8px;font-size:13px;font-family:var(--mono);outline:none;color:var(--text);color-scheme:light}
+.ratio-del{font-size:18px;color:var(--t3);border:none;background:none;cursor:pointer;padding:2px 4px;flex-shrink:0}
+.ratio-add{font-size:12px;color:var(--green);font-weight:600;border:none;background:none;
+  cursor:pointer;padding:4px 8px;border-radius:7px;font-family:var(--mono);margin-top:2px;
+  background:var(--gbg)}
 
-  .search-wrap { position: relative; margin-bottom: 14px; }
-  .search-input {
-    width: 100%; background: var(--surface); border: 1px solid var(--border2);
-    border-radius: 8px; color: var(--text); font-family: var(--sans);
-    font-size: 14px; padding: 10px 36px 10px 36px; outline: none;
-    transition: border-color .15s;
-  }
-  .search-input:focus { border-color: var(--accent); }
-  .search-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text3); font-size: 14px; pointer-events: none; }
-  .search-clear { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); width: 24px; height: 24px; border: none; background: var(--surface2); border-radius: 50%; color: var(--text3); cursor: pointer; font-size: 13px; display: none; align-items: center; justify-content: center; }
-  .search-clear.show { display: flex; }
-
-  .modal-bg {
-    position: fixed; inset: 0; background: rgba(0,0,0,.4);
-    display: flex; align-items: flex-end; justify-content: center;
-    z-index: 100; backdrop-filter: blur(2px);
-    opacity: 0; pointer-events: none; transition: opacity .2s;
-  }
-  .modal-bg.show { opacity: 1; pointer-events: auto; }
-  .modal {
-    background: var(--surface); border: 1px solid var(--border);
-    border-radius: 16px 16px 0 0;
-    width: 100%; max-width: 500px;
-    max-height: 92vh; display: flex; flex-direction: column;
-    transform: translateY(20px); transition: transform .2s;
-  }
-  .modal-bg.show .modal { transform: translateY(0); }
-  .modal-handle { width: 36px; height: 4px; background: var(--border2); border-radius: 2px; margin: 12px auto 0; }
-  .modal-head { padding: 14px 18px 12px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
-  .modal-title { font-size: 15px; font-weight: 500; }
-  .modal-close { width: 28px; height: 28px; border-radius: 50%; background: var(--surface2); border: none; color: var(--text2); font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
-  .modal-body { overflow-y: auto; padding: 16px 18px; flex: 1; }
-
-  .ref-panel { background: #eef4fb; border: 1px solid #cfe0f2; border-radius: 8px; padding: 10px 12px; margin-bottom: 16px; }
-  .ref-title { font-size: 11px; color: var(--blue); font-family: var(--mono); letter-spacing: .04em; margin-bottom: 8px; display: flex; align-items: center; gap: 5px; }
-  .ref-list { display: flex; flex-direction: column; gap: 5px; }
-  .ref-row { background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 7px 9px; font-family: var(--mono); font-size: 11.5px; display: flex; justify-content: space-between; align-items: center; gap: 6px; cursor: pointer; transition: border-color .12s, background .12s; }
-  .ref-row:active { background: #e3eefb; }
-  .ref-row .rc { color: var(--text); flex: 1; }
-  .ref-row .rd { color: var(--accent); font-weight: 500; }
-  .ref-row .rdt { color: var(--blue); font-weight: 500; }
-  .ref-row .rw { color: var(--green); font-weight: 500; }
-  .ref-hint { font-size: 10px; color: var(--text3); margin-top: 7px; text-align: center; }
-
-  .form-group { margin-bottom: 14px; }
-  .form-label { display: block; font-size: 11px; color: var(--text3); font-family: var(--mono); letter-spacing: .06em; text-transform: uppercase; margin-bottom: 6px; }
-  .form-input, .form-textarea, .form-select {
-    width: 100%; background: var(--bg); border: 1px solid var(--border2);
-    border-radius: 8px; color: var(--text); font-family: var(--mono);
-    font-size: 15px; padding: 10px 12px; outline: none;
-    transition: border-color .15s; -webkit-appearance: none;
-  }
-  .form-input:focus, .form-textarea:focus, .form-select:focus { border-color: var(--accent); }
-  .form-textarea { height: 72px; resize: vertical; font-family: var(--sans); }
-  .form-select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2 4l4 4 4-4' stroke='%23a8a49e' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; padding-right: 32px; }
-  .form-row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .form-row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
-
-  .modal-footer { padding: 14px 18px; border-top: 1px solid var(--border); display: flex; gap: 10px; }
-  .btn-cancel { padding: 11px 18px; background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; color: var(--text2); font-size: 14px; cursor: pointer; font-family: var(--sans); }
-  .btn-save { flex: 1; padding: 11px; background: var(--accent); border: none; border-radius: 8px; color: #fff; font-size: 14px; font-weight: 700; cursor: pointer; font-family: var(--sans); transition: background .15s; }
-  .btn-save:active { background: var(--accent2); }
-  .btn-delete { padding: 11px 14px; background: rgba(192,48,48,.08); border: 1px solid rgba(192,48,48,.2); border-radius: 8px; color: var(--red); font-size: 14px; cursor: pointer; font-family: var(--sans); }
-
-  .config-banner { background: #fffbf5; border: 1px solid #e8d8b8; border-radius: 10px; padding: 14px; margin-bottom: 16px; }
-  .config-banner h3 { font-size: 13px; color: var(--accent); margin-bottom: 8px; font-family: var(--mono); }
-  .config-banner p { font-size: 12px; color: var(--text2); line-height: 1.6; }
-  .config-input-wrap { margin-top: 10px; display: flex; gap: 8px; }
-  .config-input { flex: 1; background: var(--surface); border: 1px solid var(--border2); border-radius: 6px; color: var(--text); font-family: var(--mono); font-size: 12px; padding: 8px 10px; outline: none; }
-  .config-input:focus { border-color: var(--accent); }
-  .config-btn { padding: 8px 14px; background: var(--accent); border: none; border-radius: 6px; color: #fff; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; }
-
-  .detail-item { padding: 12px 0; border-bottom: 1px solid var(--border); }
-  .detail-item:last-child { border-bottom: none; }
-  .detail-item-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
-  .detail-date { font-size: 11px; color: var(--text3); font-family: var(--mono); }
-  .detail-vals { display: flex; gap: 12px; flex-wrap: wrap; }
-  .detail-val { font-size: 12px; font-family: var(--mono); color: var(--text2); }
-  .detail-val b { color: var(--accent); }
-  .detail-memo { font-size: 12px; color: var(--text2); margin-top: 5px; font-style: italic; }
-  .detail-btns { display: flex; gap: 4px; }
-  .detail-edit-btn { font-size: 11px; color: var(--text3); background: var(--surface2); border: 1px solid var(--border); border-radius: 5px; padding: 3px 8px; cursor: pointer; font-family: var(--mono); }
-
-  .loading-state { text-align: center; padding: 32px; color: var(--text3); font-family: var(--mono); font-size: 12px; }
-
-  .bc-row { display: grid; grid-template-columns: 1fr 58px 30px; gap: 6px; margin-bottom: 6px; }
-  .bc-row input { font-size: 14px; }
-  .bc-del { border: 1px solid var(--border); background: var(--surface2); border-radius: var(--border-radius-md, 8px); color: var(--red); cursor: pointer; font-size: 14px; display: flex; align-items: center; justify-content: center; }
-  .bc-add { font-size: 12px; color: var(--accent); font-family: var(--mono); background: none; border: none; cursor: pointer; padding: 4px 0; }
-  .bc-sum { font-size: 11px; font-family: var(--mono); margin-top: 4px; }
-  .bc-sum.ok { color: var(--green); }
-  .bc-sum.bad { color: var(--red); }
-  .bc-bar { display: flex; height: 22px; border-radius: 6px; overflow: hidden; margin-top: 8px; }
-  .bc-seg { display: flex; align-items: center; justify-content: center; font-size: 9px; color: #fff; font-family: var(--mono); overflow: hidden; white-space: nowrap; }
-
-  .dash-sub { display: flex; gap: 0; border-bottom: 1px solid var(--border); margin-bottom: 14px; }
-  .dsub { flex: 1; text-align: center; padding: 9px 0; font-size: 12px; font-family: var(--mono); color: var(--text3); border-bottom: 2px solid transparent; cursor: pointer; margin-bottom: -1px; }
-  .dsub.on { color: var(--text); border-bottom-color: var(--accent); font-weight: 500; }
-  .d-mcards { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
-  .d-mc { background: var(--surface2); border-radius: 8px; padding: 10px 12px; }
-  .d-mc-l { font-size: 11px; color: var(--text2); }
-  .d-mc-v { font-size: 20px; font-weight: 500; margin-top: 2px; }
-  .d-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 11px 13px; margin-bottom: 8px; }
-  .d-card-b { display: flex; gap: 10px; align-items: flex-start; }
-  .d-cbody { flex: 1; min-width: 0; }
-  .d-numbadge { flex-shrink: 0; min-width: 38px; height: 38px; border-radius: 8px; background: #FAEEDA; color: #854F0B; display: flex; flex-direction: column; align-items: center; justify-content: center; font-family: var(--mono); line-height: 1.1; }
-  .d-nap { font-size: 9px; }
-  .d-nn { font-size: 16px; font-weight: 500; }
-  .d-crow { display: flex; justify-content: space-between; align-items: center; }
-  .d-cname { font-size: 14px; font-weight: 500; }
-  .d-cmeta { font-size: 11px; color: var(--accent2); font-family: var(--mono); }
-  .d-ctime { font-size: 11px; color: var(--accent); font-family: var(--mono); font-weight: 500; white-space: nowrap; }
-  .d-cnt { font-size: 11px; color: var(--text3); font-family: var(--mono); margin-top: 3px; }
-  .d-cin { font-size: 11px; color: var(--text2); font-family: var(--mono); margin-top: 4px; }
-  .d-cline { font-size: 11px; color: var(--text2); font-family: var(--mono); margin-top: 4px; }
-  .d-out { color: var(--green); }
-  .d-loss { color: var(--red); }
-  .d-cwt { font-size: 11px; color: var(--green); font-family: var(--mono); font-weight: 500; margin-top: 2px; }
-  .d-mtag { font-size: 10px; color: var(--text3); font-family: var(--mono); margin-left: 6px; }
-  .d-date-bar { display: flex; gap: 8px; align-items: center; background: var(--surface2); border-radius: 8px; padding: 4px 10px; margin-bottom: 14px; }
-  .d-date-bar input { border: none; background: none; font-family: var(--mono); font-size: 14px; color: var(--text); flex: 1; outline: none; }
-  .d-seg-toggle { display: flex; gap: 6px; margin-bottom: 14px; }
-  .d-seg-btn { flex: 1; padding: 7px 0; font-size: 12px; font-family: var(--mono); border: 1px solid var(--border); border-radius: 7px; background: var(--surface); color: var(--text2); cursor: pointer; }
-  .d-seg-btn.on { background: var(--accent); color: #fff; border-color: var(--accent); }
-  .d-bar-item { margin-bottom: 10px; }
-  .d-bar-top { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 3px; }
-  .d-bar-name { font-weight: 500; }
-  .d-bar-val { font-family: var(--mono); color: var(--text2); }
-  .d-bar-track { height: 8px; background: var(--surface2); border-radius: 4px; overflow: hidden; }
-  .d-bar-fill { height: 100%; border-radius: 4px; background: var(--accent); }
-  .d-blend-item { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px 13px; margin-bottom: 10px; }
-  .d-blend-name { font-size: 14px; font-weight: 500; margin-bottom: 8px; }
-  .d-lg { display: flex; flex-wrap: wrap; gap: 10px; font-size: 11px; color: var(--text2); margin-top: 7px; }
-  .d-lg span { display: flex; align-items: center; gap: 4px; }
-  .d-dot { width: 9px; height: 9px; border-radius: 2px; flex-shrink: 0; }
-
-  .i-searchbar { display: flex; gap: 7px; align-items: center; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 8px 11px; margin-bottom: 12px; }
-  .i-searchbar input { border: 1px solid var(--border2); background: #faf9f7; border-radius: 6px; font-family: var(--mono); font-size: 12px; color: var(--text); padding: 6px 8px; outline: none; min-width: 0; flex: 1; -webkit-appearance: none; }
-  .i-searchbar input:focus { border-color: var(--accent); }
-  .i-tilde { color: var(--text3); font-family: var(--mono); font-size: 12px; }
-  .i-listhead { display: flex; align-items: center; justify-content: space-between; margin: 4px 0 8px; }
-  .i-listtitle { font-size: 12px; color: var(--text2); font-family: var(--mono); letter-spacing: .04em; }
-  .i-addbtn { border: 1px solid var(--accent); background: var(--accent); color: #fff; border-radius: 6px; font-size: 12px; padding: 6px 12px; cursor: pointer; font-family: var(--sans); }
-  .i-addbtn:active { background: var(--accent2); }
-  .i-table { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
-  .i-thead, .i-row { display: grid; grid-template-columns: 58px 1fr 44px 60px 62px; gap: 5px; padding: 9px 12px; align-items: center; }
-  .i-thead { padding: 7px 12px 5px; border-bottom: 1px solid var(--border); }
-  .i-thead span { font-size: 9px; color: var(--text3); font-family: var(--mono); text-transform: uppercase; letter-spacing: .04em; }
-  .i-thead span:nth-child(n+3), .i-row > div:nth-child(n+3) { text-align: right; }
-  .i-row { border-top: 1px solid var(--surface2); cursor: pointer; transition: background .1s; }
-  .i-row:active { background: var(--surface2); }
-  .i-row-pending { background: #fffdf7; }
-  .i-pend { display: inline-block; font-size: 9px; font-family: var(--mono); font-weight: 500; padding: 1px 5px; border-radius: 3px; background: rgba(184,112,32,.12); color: var(--accent); border: 1px solid rgba(184,112,32,.3); }
-  .i-d1 { font-size: 11px; font-family: var(--mono); color: var(--blue); font-weight: 500; }
-  .i-d2 { font-size: 9px; color: var(--text3); font-family: var(--mono); margin-top: 1px; }
-  .i-nm { font-size: 12px; font-weight: 500; letter-spacing: -.01em; }
-  .i-sup { font-size: 10px; color: var(--text2); font-family: var(--mono); margin-top: 1px; }
-  .i-qty { font-family: var(--mono); font-size: 11px; color: var(--green); font-weight: 500; }
-  .i-unit { font-family: var(--mono); font-size: 11px; color: var(--text2); }
-  .i-tot { font-family: var(--mono); font-size: 11px; color: var(--text); font-weight: 500; }
-  .i-foot { text-align: center; font-size: 10px; color: var(--text3); font-family: var(--mono); padding: 9px 0 2px; }
-  .i-totalbox { display: flex; align-items: center; justify-content: space-between; margin-top: 2px; padding: 11px 13px; background: #fdf6ec; border: 1px solid #efe0c8; border-radius: 8px; }
-  .i-totalbox .l { font-size: 11px; color: var(--accent2); font-family: var(--mono); }
-  .i-totalbox .v { font-size: 16px; font-weight: 500; font-family: var(--mono); color: var(--accent); }
+/* EMPTY / TOAST */
+.empty{text-align:center;padding:48px 0}
+.empty-ic{font-size:36px;margin-bottom:12px;opacity:.5}
+.empty-txt{font-size:12px;color:var(--t3);font-family:var(--mono)}
+.toast{position:fixed;bottom:calc(var(--tab)+var(--sb)+72px);left:50%;
+  transform:translateX(-50%) translateY(10px);
+  background:var(--bg3);color:var(--text);
+  border:1px solid var(--border2);
+  font-size:12px;font-weight:500;padding:10px 18px;border-radius:20px;
+  opacity:0;transition:all .22s;pointer-events:none;white-space:nowrap;z-index:300;
+  font-family:var(--mono);letter-spacing:0.02em;
+  box-shadow:0 4px 16px rgba(0,0,0,0.12)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 </style>
 </head>
 <body>
+<div class="shell">
 
-<div class="header">
-  <div class="logo">ULL<span> / 로스팅 프로파일</span></div>
-  <div class="header-right">
-    <div class="sync-dot ok" id="syncDot"></div>
-    <span class="sync-label" id="syncLabel">동기화됨</span>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">ULL<span>/ 주문관리</span></div>
+      <div id="todayLabel" class="date-badge">2026.06.24 (수)</div>
+    </div>
+  </div>
+
+  <div class="pages">
+
+    <!-- ① 오늘 -->
+    <div class="page active" id="page-today">
+      <div class="page-inner">
+      <div class="stats-row">
+        <div class="stat-card"><div class="stat-label">오늘 주문</div><div class="stat-val" id="s-total">23</div></div>
+        <div class="stat-card"><div class="stat-label">봉투 완료</div><div class="stat-val g" id="s-done">22</div></div>
+      </div>
+      <div class="search-outer">
+        <span class="search-ic">🔍</span>
+        <input class="search-inp" type="search" placeholder="거래처 또는 품목 검색" id="todaySearch" oninput="renderToday()">
+      </div>
+      <div class="sec-head">
+        <div class="sec-label">미완료 <span id="s-remain" style="color:var(--text);font-weight:700">1</span></div>
+        <div style="display:flex;gap:6px;align-items:center">
+          <button class="text-btn" onclick="openPaste()" style="color:var(--amber);background:var(--abg)">📋 붙여넣기</button>
+          <button class="text-btn" onclick="openAdd()">+ 추가</button>
+        </div>
+      </div>
+      <div class="order-list" id="order-list"><div class="order-card" onclick="openEdit(&#39;Qqwrk0xL9mU63ug1Sty5&#39;)"><div class="cb" onclick="event.stopPropagation();toggleDone(&#39;Qqwrk0xL9mU63ug1Sty5&#39;,false)"></div><div class="oc-body"><div class="oc-row"><span class="oc-co">주식회사 파프리카</span><span class="oc-lines">코빈상회 에티 11</span></div></div><button class="del-btn" onclick="event.stopPropagation();delOrder(&#39;Qqwrk0xL9mU63ug1Sty5&#39;)">✕</button></div><div class="order-card done" onclick="openEdit(&#39;Es2SkHXcs76a6H7geTpC&#39;)"><div class="cb on" onclick="event.stopPropagation();toggleDone(&#39;Es2SkHXcs76a6H7geTpC&#39;,true)">✓</div><div class="oc-body"><div class="oc-row"><span class="oc-co">헤이즐 앤 커피</span><span class="oc-lines">다크 5</span></div></div><button class="del-btn" onclick="event.stopPropagation();delOrder(&#39;Es2SkHXcs76a6H7geTpC&#39;)">✕</button></div><div class="order-card done" onclick="openEdit(&#39;G4C0bQTOBIR9mvUCc6Cb&#39;)"><div class="cb on" onclick="event.stopPropagation();toggleDone(&#39;G4C0bQTOBIR9mvUCc6Cb&#39;,true)">✓</div><div class="oc-body"><div class="oc-row"><span class="oc-co">오더커피(ORDER COFFEE)</span><span class="oc-lines">다크 10</span></div></div><button class="del-btn" onclick="event.stopPropagation();delOrder(&#39;G4C0bQTOBIR9mvUCc6Cb&#39;)">✕</button></div><div class="order-card done" onclick="openEdit(&#39;rrih7RdV6GY1olnfC4d9&#39;)"><div class="cb on" onclick="event.stopPropagation();toggleDone(&#39;rrih7RdV6GY1olnfC4d9&#39;,true)">✓</div><div class="oc-body"><div class="oc-row"><span class="oc-co">카페테라스 방화점</span><span class="oc-lines">다크 8</span></div></div><button class="del-btn" onclick="event.stopPropagation();delOrder(&#39;rrih7RdV6GY1olnfC4d9&#39;)">✕</button></div><div class="order-card done" onclick="openEdit(&#39;bdOeFjc4n0aeJa2JcruF&#39;)"><div class="cb on" onclick="event.stopPropagation();toggleDone(&#39;bdOeFjc4n0aeJa2JcruF&#39;,true)">✓</div><div class="oc-body"><div class="oc-row"><span class="oc-co">솔리드커피(Solid coffee)</span><span class="oc-lines">다크 1 · 데일리 7 · 에티 1 · 콜롬 1 · 인도 1</span></div></div><button class="del-btn" onclick="event.stopPropagation();delOrder(&#39;bdOeFjc4n0aeJa2JcruF&#39;)">✕</button></div><div class="order-card done" onclick="openEdit(&#39;cVOIkWXBDZWpPVlDeQM3&#39;)"><div class="cb on" onclick="event.stopPropagation();toggleDone(&#39;cVOIkWXBDZWpPVlDeQM3&#39;,true)">✓</div><div class="oc-body"><div class="oc-row"><span class="oc-co">무무드</span><span class="oc-lines">5</span></div></div><button class="del-btn" onclick="event.stopPropagation();delOrder(&#39;cVOIkWXBDZWpPVlDeQM3&#39;)">✕</button></div><div class="order-card done" onclick="openEdit(&#39;TZdd7hUMsTIHg6vzU4R9&#39;)"><div class="cb on" onclick="event.stopPropagation();toggleDone(&#39;TZdd7hUMsTIHg6vzU4R9&#39;,true)">✓</div><div class="oc-body"><div class="oc-row"><span class="oc-co">두남커피</span><span class="oc-lines">ull 다크 6</span></div></div><button class="del-btn" onclick="event.stopPropagation();delOrder(&#39;TZdd7hUMsTIHg6vzU4R9&#39;)">✕</button></div><div class="order-card done" onclick="openEdit(&#39;eZQHv16Qj2XjZiIfEIMv&#39;)"><div class="cb on" onclick="event.stopPropagation();toggleDone(&#39;eZQHv16Qj2XjZiIfEIMv&#39;,true)">✓</div><div class="oc-body"><div class="oc-row"><span class="oc-co">카페냠</span><span class="oc-lines">다크 5</span></div></div><button class="del-btn" onclick="event.stopPropagation();delOrder(&#39;eZQHv16Qj2XjZiIfEIMv&#39;)">✕</button></div><div class="order-card done" onclick="openEdit(&#39;sxaO901UyZVrhbqJejko&#39;)"><div class="cb on" onclick="event.stopPropagation();toggleDone(&#39;sxaO901UyZVrhbqJejko&#39;,true)">✓</div><div class="oc-body"><div class="oc-row"><span class="oc-co">와플로아구월힐캐슬점</span><span class="oc-lines">레귤러 5</span></div></div><button class="del-btn" onclick="event.stopPropagation();delOrder(&#39;sxaO901UyZVrhbqJejko&#39;)">✕</button></div><div class="order-card done" onclick="openEdit(&#39;LfjUohoI85d5gWV0Wvh2&#39;)"><div class="cb on" onclick="event.stopPropagation();toggleDone(&#39;LfjUohoI85d5gWV0Wvh2&#39;,true)">✓</div><div class="oc-body"><div class="oc-row"><span class="oc-co">어로프헤븐(a loaf heaven)</span><span class="oc-lines">레귤러 5</span></div></div><button class="del-btn" onclick="event.stopPropagation();delOrder(&#39;LfjUohoI85d5gWV0Wvh2&#39;)">✕</button></div><div class="order-card done" onclick="openEdit(&#39;zEUdYJaconLpnTYpy3nu&#39;)"><div class="cb on" onclick="event.stopPropagation();toggleDone(&#39;zEUdYJaconLpnTYpy3nu&#39;,true)">✓</div><div class="oc-body"><div class="oc-row"><span class="oc-co">시노라 (SINOLA)</span><span class="oc-lines">비플랫 5 · 나이트블룸 5</span></div></div><button class="del-btn" onclick="event.stopPropagation();delOrder(&#39;zEUdYJaconLpnTYpy3nu&#39;)">✕</button></div><div class="order-card done" onclick="openEdit(&#39;qWZ3PZZqz6lx7H12YomO&#39;)"><div class="cb on" onclick="event.stopPropagation();toggleDone(&#39;qWZ3PZZqz6lx7H12YomO&#39;,true)">✓</div><div class="oc-body"><div class="oc-row"><span class="oc-co">샘물</span><span class="oc-lines">다크 2 · 데일리 8</span></div></div><button class="del-btn" onclick="event.stopPropagation();delOrder(&#39;qWZ3PZZqz6lx7H12YomO&#39;)">✕</button></div><div class="order-card done" onclick="openEdit(&#39;9CPJnp1XMz6unmpBfooj&#39;)"><div class="cb on" onclick="event.stopPropagation();toggleDone(&#39;9CPJnp1XMz6unmpBfooj&#39;,true)">✓</div><div class="oc-body"><div class="oc-row"><span class="oc-co">스위트1225 목동힐스테이트점</span><span class="oc-lines">다크 6</span></div></div><button class="del-btn" onclick="event.stopPropagation();delOrder(&#39;9CPJnp1XMz6unmpBfooj&#39;)">✕</button></div><div class="order-card done" onclick="openEdit(&#39;PU7bYhriFIaFVWUSyaqz&#39;)"><div class="cb on" onclick="event.stopPropagation();toggleDone(&#39;PU7bYhriFIaFVWUSyaqz&#39;,true)">✓</div><div class="oc-body"><div class="oc-row"><span class="oc-co">티케이에이치</span><span class="oc-lines">다크 3</span></div></div><button class="del-btn" onclick="event.stopPropagation();delOrder(&#39;PU7bYhriFIaFVWUSyaqz&#39;)">✕</button></div><div class="order-card done" onclick="openEdit(&#39;KnGonqMCFXuYV14r5gdM&#39;)"><div class="cb on" onclick="event.stopPropagation();toggleDone(&#39;KnGonqMCFXuYV14r5gdM&#39;,true)">✓</div><div class="oc-body"><div class="oc-row"><span class="oc-co">카페 37 연천휴게소</span><span class="oc-lines">데일리 8</span></div></div><button class="del-btn" onclick="event.stopPropagation();delOrder(&#39;KnGonqMCFXuYV14r5gdM&#39;)">✕</button></div><div class="order-card done" onclick="openEdit(&#39;0zUafvPuFlUTojlO1s5Z&#39;)"><div class="cb on" onclick="event.stopPropagation();toggleDone(&#39;0zUafvPuFlUTojlO1s5Z&#39;,true)">✓</div><div class="oc-body"><div class="oc-row"><span class="oc-co">카페쉐어링</span><span class="oc-lines">레귤러 50</span></div></div><button class="del-btn" onclick="event.stopPropagation();delOrder(&#39;0zUafvPuFlUTojlO1s5Z&#39;)">✕</button></div><div class="order-card done" onclick="openEdit(&#39;IswHqE0amaT5DBFjXWzL&#39;)"><div class="cb on" onclick="event.stopPropagation();toggleDone(&#39;IswHqE0amaT5DBFjXWzL&#39;,true)">✓</div><div class="oc-body"><div class="oc-row"><span class="oc-co">얼론투게더(Alone,together)</span><span class="oc-lines">레귤러 5</span></div></div><button class="del-btn" onclick="event.stopPropagation();delOrder(&#39;IswHqE0amaT5DBFjXWzL&#39;)">✕</button></div><div class="order-card done" onclick="openEdit(&#39;BAthqA3agPYjJ0ksZCin&#39;)"><div class="cb on" onclick="event.stopPropagation();toggleDone(&#39;BAthqA3agPYjJ0ksZCin&#39;,true)">✓</div><div class="oc-body"><div class="oc-row"><span class="oc-co">조윤주 대표님</span><span class="oc-lines">ull 레귤러 19 · ull 데일리 1</span></div></div><button class="del-btn" onclick="event.stopPropagation();delOrder(&#39;BAthqA3agPYjJ0ksZCin&#39;)">✕</button></div><div class="order-card done" onclick="openEdit(&#39;8uuBZKh36wvO1Rfyyaua&#39;)"><div class="cb on" onclick="event.stopPropagation();toggleDone(&#39;8uuBZKh36wvO1Rfyyaua&#39;,true)">✓</div><div class="oc-body"><div class="oc-row"><span class="oc-co">바흐브</span><span class="oc-lines">데일리 5</span></div></div><button class="del-btn" onclick="event.stopPropagation();delOrder(&#39;8uuBZKh36wvO1Rfyyaua&#39;)">✕</button></div><div class="order-card done" onclick="openEdit(&#39;0QqLJumAXrAM922eq1oZ&#39;)"><div class="cb on" onclick="event.stopPropagation();toggleDone(&#39;0QqLJumAXrAM922eq1oZ&#39;,true)">✓</div><div class="oc-body"><div class="oc-row"><span class="oc-co">쿠루(COORU)</span><span class="oc-lines">5</span></div></div><button class="del-btn" onclick="event.stopPropagation();delOrder(&#39;0QqLJumAXrAM922eq1oZ&#39;)">✕</button></div><div class="order-card done" onclick="openEdit(&#39;JCFBY39SQLkszfBEok5e&#39;)"><div class="cb on" onclick="event.stopPropagation();toggleDone(&#39;JCFBY39SQLkszfBEok5e&#39;,true)">✓</div><div class="oc-body"><div class="oc-row"><span class="oc-co">하루와(haruwa)</span><span class="oc-lines">레귤러 5</span></div></div><button class="del-btn" onclick="event.stopPropagation();delOrder(&#39;JCFBY39SQLkszfBEok5e&#39;)">✕</button></div><div class="order-card done" onclick="openEdit(&#39;rsPUkF6Mr8pYjG5nHPrl&#39;)"><div class="cb on" onclick="event.stopPropagation();toggleDone(&#39;rsPUkF6Mr8pYjG5nHPrl&#39;,true)">✓</div><div class="oc-body"><div class="oc-row"><span class="oc-co">비·버터리(B·Buttery)</span><span class="oc-lines">다크 12</span></div></div><button class="del-btn" onclick="event.stopPropagation();delOrder(&#39;rsPUkF6Mr8pYjG5nHPrl&#39;)">✕</button></div><div class="order-card done" onclick="openEdit(&#39;IyYzSIxbmYaBufuoor5M&#39;)"><div class="cb on" onclick="event.stopPropagation();toggleDone(&#39;IyYzSIxbmYaBufuoor5M&#39;,true)">✓</div><div class="oc-body"><div class="oc-row"><span class="oc-co">카페라리 성남시청점</span><span class="oc-lines">5</span></div></div><button class="del-btn" onclick="event.stopPropagation();delOrder(&#39;IyYzSIxbmYaBufuoor5M&#39;)">✕</button></div></div>
+      </div>
+    </div>
+
+    <!-- ② 내역 -->
+    <div class="page" id="page-history">
+      <div class="page-inner">
+      <div class="seg">
+        <button class="seg-btn on" onclick="setSeg(this,&#39;week&#39;)">이번 주</button>
+        <button class="seg-btn" onclick="setSeg(this,&#39;month&#39;)">이번 달</button>
+        <button class="seg-btn" onclick="setSeg(this,&#39;date&#39;)">📅 날짜</button>
+      </div>
+      <div class="date-picker-row" id="date-picker-row">
+        <input type="date" id="hist-from" class="date-inp" onchange="renderHistory()">
+        <span style="font-size:11px;color:var(--t3);flex-shrink:0;font-family:var(--mono)">—</span>
+        <input type="date" id="hist-to" class="date-inp" onchange="renderHistory()">
+      </div>
+      <div class="hist-stats">
+        <div class="hstat"><div class="hstat-label">총 주문</div><div class="hstat-val" id="h-total">—</div></div>
+        <div class="hstat"><div class="hstat-label">완료율</div><div class="hstat-val" id="h-rate">—</div></div>
+      </div>
+      <div class="search-outer" style="padding-top:4px">
+        <span class="search-ic">🔍</span>
+        <input class="search-inp" type="search" placeholder="거래처 또는 품목 검색" id="histSearch" oninput="renderHistory()">
+      </div>
+      <div id="hist-body"></div>
+      </div>
+    </div>
+
+    <!-- ③ 거래처 -->
+    <div class="page" id="page-clients">
+      <div class="page-inner">
+      <div class="cl-toolbar">
+        <div class="sec-label">거래처 목록</div>
+        <div class="btn-row">
+          <button class="outline-btn" onclick="toggleUploadPanel()">엑셀 업로드</button>
+          <button class="text-btn" onclick="openAddClient()">+ 추가</button>
+        </div>
+      </div>
+      <div class="upload-panel" id="upload-panel">
+        <div style="font-size:11px;font-weight:700;color:var(--blue);margin-bottom:6px;font-family:var(--mono)">엑셀 일괄 등록</div>
+        <div style="font-size:11px;color:var(--t2);margin-bottom:10px;line-height:1.6;font-family:var(--mono)">1열: 거래처명 / 2열: 주요품목<br>첫 행 헤더 자동 스킵</div>
+        <div class="upload-drop" onclick="document.getElementById(&#39;xl-input&#39;).click()">
+          <input type="file" id="xl-input" accept=".xlsx,.xls,.csv" style="display:none" onchange="handleUpload(this)">
+          <div class="upload-drop-text">파일 선택</div>
+          <div class="upload-drop-sub">.xlsx · .xls · .csv</div>
+        </div>
+      </div>
+      <div class="search-outer">
+        <span class="search-ic">🔍</span>
+        <input class="search-inp" type="search" placeholder="거래처 검색" id="clientSearch" oninput="renderClients()">
+      </div>
+      <div class="cl-list" id="cl-list"></div>
+      </div>
+    </div>
+
+    <!-- ④ 블렌드 -->
+    <div class="page" id="page-blend">
+      <div class="page-inner">
+      <div class="sec-head">
+        <div class="sec-label">블렌드 비율</div>
+        <button class="text-btn" onclick="openAddBlend()">+ 추가</button>
+      </div>
+      <div class="search-outer">
+        <span class="search-ic">🔍</span>
+        <input class="search-inp" type="search" placeholder="블렌드명 또는 거래처 검색" id="blendSearch" oninput="renderBlends()">
+      </div>
+      <div class="blend-list" id="blend-list"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="tabbar-wrap">
+    <div class="tabbar">
+      <button class="tab-btn active" onclick="showPage(&#39;today&#39;,this)"><span class="tab-icon">📋</span><span class="tab-label">오늘</span></button>
+      <button class="tab-btn" onclick="showPage(&#39;history&#39;,this)"><span class="tab-icon">📅</span><span class="tab-label">내역</span></button>
+      <button class="tab-btn" onclick="showPage(&#39;clients&#39;,this)"><span class="tab-icon">🏪</span><span class="tab-label">거래처</span></button>
+      <button class="tab-btn" onclick="showPage(&#39;blend&#39;,this)"><span class="tab-icon">☕</span><span class="tab-label">블렌드</span></button>
+    </div>
   </div>
 </div>
 
-<div class="tabs">
-  <button class="tab" data-view="dashboard" onclick="switchTab(this)">현황</button>
-  <button class="tab active" data-m="CBOB-120" onclick="switchTab(this)">CBOB-120</button>
-  <button class="tab" data-m="CBOB-30" onclick="switchTab(this)">CBOB-30</button>
-  <button class="tab" data-m="CBOB-5" onclick="switchTab(this)">CBOB-5</button>
-</div>
+<button class="fab" onclick="onFab()">＋</button>
+<div class="toast" id="toast"></div>
 
-<div class="content" id="content"><div class="settings-card">
-    <div class="settings-head">
-      <span class="settings-title">⚙ 세팅값</span>
-      <button class="icon-btn" onclick="openEditSettings()" title="세팅 수정" style="color:var(--accent2)">✎</button>
+<!-- 주문 모달 -->
+<div class="overlay" id="addModal">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title" id="add-title">주문 추가</div>
+    <div class="field" style="position:relative">
+      <label>거래처명</label>
+      <input id="f-co" placeholder="거래처명 입력 또는 선택" autocomplete="off" oninput="showSuggest(this.value)" onfocus="showSuggest(this.value)" onblur="setTimeout(hideSuggest,180)">
+      <div class="co-suggest" id="co-suggest"></div>
     </div>
-    <div class="settings-body"><div class="settings-group">
-      <div class="settings-group-label">설정값</div>
-      <div class="settings-vals"><div class="settings-val"><span class="k">DRUM SPEED</span><span class="v">30</span></div><div class="settings-val"><span class="k">AIR FLOW</span><span class="v">1300</span></div></div>
-    </div><div class="settings-group">
-      <div class="settings-group-label">투입온도</div>
-      <div class="settings-vals"><div class="settings-val"><span class="k">DRUM</span><span class="v">220-230</span></div><div class="settings-val"><span class="k">AIR</span><span class="v">240-250</span></div><div class="settings-val"><span class="k">CYCLONE</span><span class="v">⭐️235-245</span></div></div>
-    </div><div class="settings-group">
-      <div class="settings-group-label">화력 / 예열</div>
-      <div class="settings-vals"><div class="settings-val"><span class="k">화력</span><span class="v">10</span></div><div class="settings-val"><span class="k">예열</span><span class="v">4</span></div><div class="settings-val"><span class="k">예열시간</span><span class="v">60분</span></div></div>
-    </div></div>
-  </div><div class="search-wrap">
-      <span class="search-icon">🔍</span>
-      <input class="search-input" id="searchInput" placeholder="품목 검색" oninput="onSearch(this.value)">
-      <button class="search-clear" id="searchClear" onclick="clearSearch()">✕</button>
-    </div><div id="itemList"><div class="item-card">
-    <div class="item-head">
-      <div class="item-name-wrap">
-        <span class="item-name">🔴베이스블렌드<span class="item-input">70kg</span></span>
-        <div class="item-blend">브라질 9 : 콜롬비아 1</div>
-      </div>
-      <div class="item-btns">
-        <button class="icon-btn" onclick="openAddLog(&#39;i1000&#39;)" title="배치 추가">＋</button>
-        <button class="icon-btn" onclick="openEditItem(&#39;i1000&#39;)" title="수정">✎</button>
-        <button class="icon-btn" onclick="confirmDeleteItem(&#39;i1000&#39;)" title="삭제">✕</button>
-      </div>
+    <div class="field">
+      <label>품목 · 수량 <span style="font-size:10px;color:var(--t3);text-transform:none;letter-spacing:0">줄바꿈으로 여러 품목</span></label>
+      <textarea id="f-lines" style="height:100px;line-height:1.7" placeholder="브라질 원두 5kg
+에티오피아 원두 3kg
+블렌드A 10kg"></textarea>
     </div>
-    <div class="log-table"><div class="log-thead">
-    <span>1차크랙</span><span>배출</span><span>DTR</span><span style="text-align:right">무게/날짜</span>
-  </div><div class="log-row" onclick="openEditLog(&#39;i1000&#39;,&#39;l1781829006415&#39;)">
-      <span class="log-val">182 16:25</span>
-      <span class="log-val">197 20:00</span>
-      <span class="log-dtr">3:35<span class="flag flag-d">D</span></span>
-      <div class="log-meta">
-        
-        <span class="log-date">06/19</span>
-      </div>
-    </div><div class="memo-row"><span class="memo-icon">✎</span>198배출 변경</div><div class="log-row" onclick="openEditLog(&#39;i1000&#39;,&#39;l1781830668658&#39;)">
-      <span class="log-val">182 16:40</span>
-      <span class="log-val">198 20:25</span>
-      <span class="log-dtr">3:45<span class="flag flag-d">D</span></span>
-      <div class="log-meta">
-        
-        <span class="log-date">06/19</span>
-      </div>
-    </div><div class="log-row" onclick="openEditLog(&#39;i1000&#39;,&#39;l1781833941267&#39;)">
-      <span class="log-val">183 16:40</span>
-      <span class="log-val">198 20:10</span>
-      <span class="log-dtr">3:30<span class="flag flag-r">R</span></span>
-      <div class="log-meta">
-        
-        <span class="log-date">06/19</span>
-      </div>
-    </div><div class="memo-row"><span class="memo-icon">✎</span>183 off 198 out</div><div class="log-row" onclick="openEditLog(&#39;i1000&#39;,&#39;l1782086353092&#39;)">
-      <span class="log-val">183 17:20</span>
-      <span class="log-val">198 21:00</span>
-      <span class="log-dtr">3:40<span class="flag flag-d">D</span></span>
-      <div class="log-meta">
-        
-        <span class="log-date">06/19</span>
-      </div>
-    </div><div class="log-row" onclick="openEditLog(&#39;i1000&#39;,&#39;l1782091182304&#39;)">
-      <span class="log-val">183 17:10</span>
-      <span class="log-val">198 20:40</span>
-      <span class="log-dtr">3:30<span class="flag flag-d">D</span></span>
-      <div class="log-meta">
-        
-        <span class="log-date">06/22</span>
-      </div>
-    </div><div class="log-row" onclick="openEditLog(&#39;i1000&#39;,&#39;l1782100260399&#39;)">
-      <span class="log-val">183 18:40</span>
-      <span class="log-val">198 22:25</span>
-      <span class="log-dtr">3:45<span class="flag flag-r">R</span></span>
-      <div class="log-meta">
-        
-        <span class="log-date">06/22</span>
-      </div>
-    </div><div class="log-row" onclick="openEditLog(&#39;i1000&#39;,&#39;l1782176444552&#39;)">
-      <span class="log-val">183 18:45</span>
-      <span class="log-val">198 22:20</span>
-      <span class="log-dtr">3:35</span>
-      <div class="log-meta">
-        
-        <span class="log-date">06/23</span>
-      </div>
-    </div><div class="log-row" onclick="openEditLog(&#39;i1000&#39;,&#39;l1782178035213&#39;)">
-      <span class="log-val">183 17:40</span>
-      <span class="log-val">198 21:10</span>
-      <span class="log-dtr">3:30</span>
-      <div class="log-meta">
-        
-        <span class="log-date">06/23</span>
-      </div>
-    </div><div class="log-row" onclick="openEditLog(&#39;i1000&#39;,&#39;l1782193695291&#39;)">
-      <span class="log-val">—</span>
-      <span class="log-val">—</span>
-      <span class="log-dtr">—</span>
-      <div class="log-meta">
-        
-        <span class="log-date">06/23</span>
-      </div>
-    </div><div class="log-row" onclick="openEditLog(&#39;i1000&#39;,&#39;l1782194134841&#39;)">
-      <span class="log-val">183 17:00</span>
-      <span class="log-val">198 20:20</span>
-      <span class="log-dtr">3:20</span>
-      <div class="log-meta">
-        
-        <span class="log-date">06/23</span>
-      </div>
-    </div></div>
-    <div class="more-row"><button class="more-btn" onclick="openDetail(&#39;i1000&#39;)">전체 57회 기록 보기</button></div>
-  </div><div class="item-card">
-    <div class="item-head">
-      <div class="item-name-wrap">
-        <span class="item-name">🔴온두라스<span class="item-input">70kg</span></span>
-        
-      </div>
-      <div class="item-btns">
-        <button class="icon-btn" onclick="openAddLog(&#39;i1004&#39;)" title="배치 추가">＋</button>
-        <button class="icon-btn" onclick="openEditItem(&#39;i1004&#39;)" title="수정">✎</button>
-        <button class="icon-btn" onclick="confirmDeleteItem(&#39;i1004&#39;)" title="삭제">✕</button>
-      </div>
+    <div class="field">
+      <label>메모</label>
+      <textarea id="f-memo" style="height:60px" placeholder="특이사항"></textarea>
     </div>
-    <div class="log-table"><div class="log-thead">
-    <span>1차크랙</span><span>배출</span><span>DTR</span><span style="text-align:right">무게/날짜</span>
-  </div><div class="log-row" onclick="openEditLog(&#39;i1004&#39;,&#39;l100051&#39;)">
-      <span class="log-val">181 17:50</span>
-      <span class="log-val">189 19:40</span>
-      <span class="log-dtr">1:50</span>
-      <div class="log-meta">
-        <span class="log-weight">58.88kg</span>
-        <span class="log-date">—</span>
-      </div>
-    </div><div class="log-row" onclick="openEditLog(&#39;i1004&#39;,&#39;l100052&#39;)">
-      <span class="log-val">181 18:50</span>
-      <span class="log-val">189 20:40</span>
-      <span class="log-dtr">1:50</span>
-      <div class="log-meta">
-        
-        <span class="log-date">—</span>
-      </div>
-    </div><div class="log-row" onclick="openEditLog(&#39;i1004&#39;,&#39;l100053&#39;)">
-      <span class="log-val">181 17:50</span>
-      <span class="log-val">189 19:40</span>
-      <span class="log-dtr">1:50</span>
-      <div class="log-meta">
-        <span class="log-weight">58.76kg</span>
-        <span class="log-date">—</span>
-      </div>
-    </div><div class="log-row" onclick="openEditLog(&#39;i1004&#39;,&#39;l100054&#39;)">
-      <span class="log-val">181 17:50</span>
-      <span class="log-val">189 19:40</span>
-      <span class="log-dtr">1:50</span>
-      <div class="log-meta">
-        <span class="log-weight">58.94kg</span>
-        <span class="log-date">—</span>
-      </div>
-    </div><div class="log-row" onclick="openEditLog(&#39;i1004&#39;,&#39;l1780981399311&#39;)">
-      <span class="log-val">181 18:30</span>
-      <span class="log-val">189 20:20</span>
-      <span class="log-dtr">1:50</span>
-      <div class="log-meta">
-        <span class="log-weight">58.90kg</span>
-        <span class="log-date">06/09</span>
-      </div>
-    </div><div class="log-row" onclick="openEditLog(&#39;i1004&#39;,&#39;l1781153865224&#39;)">
-      <span class="log-val">181 17:50</span>
-      <span class="log-val">189 19:40</span>
-      <span class="log-dtr">1:50</span>
-      <div class="log-meta">
-        
-        <span class="log-date">06/11</span>
-      </div>
-    </div><div class="log-row" onclick="openEditLog(&#39;i1004&#39;,&#39;l1781495830401&#39;)">
-      <span class="log-val">181 19:20</span>
-      <span class="log-val">189 21:10</span>
-      <span class="log-dtr">1:50<span class="flag flag-first">1</span></span>
-      <div class="log-meta">
-        
-        <span class="log-date">06/15</span>
-      </div>
-    </div><div class="log-row" onclick="openEditLog(&#39;i1004&#39;,&#39;l1781670097063&#39;)">
-      <span class="log-val">181 18:10</span>
-      <span class="log-val">189 20:00</span>
-      <span class="log-dtr">1:50</span>
-      <div class="log-meta">
-        <span class="log-weight">58.78kg</span>
-        <span class="log-date">06/17</span>
-      </div>
-    </div><div class="log-row" onclick="openEditLog(&#39;i1004&#39;,&#39;l1781832144447&#39;)">
-      <span class="log-val">181 18:10</span>
-      <span class="log-val">189 20:00</span>
-      <span class="log-dtr">1:50</span>
-      <div class="log-meta">
-        <span class="log-weight">58.90kg</span>
-        <span class="log-date">06/19</span>
-      </div>
-    </div><div class="log-row" onclick="openEditLog(&#39;i1004&#39;,&#39;l1782192311079&#39;)">
-      <span class="log-val">181 18:05</span>
-      <span class="log-val">189 19:55</span>
-      <span class="log-dtr">1:50</span>
-      <div class="log-meta">
-        <span class="log-weight">58.94kg</span>
-        <span class="log-date">06/23</span>
-      </div>
-    </div></div>
-    <div class="more-row"><button class="more-btn" onclick="openDetail(&#39;i1004&#39;)">전체 19회 기록 보기</button></div>
-  </div><div class="item-card">
-    <div class="item-head">
-      <div class="item-name-wrap">
-        <span class="item-name">🔴데일리<span class="item-input">70kg</span></span>
-        <div class="item-blend">브라질 5 : 에티 2 : 베트남 3</div>
-      </div>
-      <div class="item-btns">
-        <button class="icon-btn" onclick="openAddLog(&#39;i1012&#39;)" title="배치 추가">＋</button>
-        <button class="icon-btn" onclick="openEditItem(&#39;i1012&#39;)" title="수정">✎</button>
-        <button class="icon-btn" onclick="confirmDeleteItem(&#39;i1012&#39;)" title="삭제">✕</button>
-      </div>
+    <div class="field">
+      <label>날짜</label>
+      <input type="date" id="f-date">
     </div>
-    <div class="log-table"><div class="log-thead">
-    <span>1차크랙</span><span>배출</span><span>DTR</span><span style="text-align:right">무게/날짜</span>
-  </div><div class="log-row" onclick="openEditLog(&#39;i1012&#39;,&#39;l100150&#39;)">
-      <span class="log-val">183 17:30</span>
-      <span class="log-val">197 20:30</span>
-      <span class="log-dtr">3:00</span>
-      <div class="log-meta">
-        
-        <span class="log-date">—</span>
-      </div>
-    </div><div class="log-row" onclick="openEditLog(&#39;i1012&#39;,&#39;l1780895721088&#39;)">
-      <span class="log-val">183 17:00</span>
-      <span class="log-val">197 21:00</span>
-      <span class="log-dtr">3:00</span>
-      <div class="log-meta">
-        <span class="log-weight">58.04kg</span>
-        <span class="log-date">06/08</span>
-      </div>
-    </div><div class="log-row" onclick="openEditLog(&#39;i1012&#39;,&#39;l1780969717197&#39;)">
-      <span class="log-val">183 17:55</span>
-      <span class="log-val">197 21:05</span>
-      <span class="log-dtr">3:10</span>
-      <div class="log-meta">
-        <span class="log-weight">58.08kg</span>
-        <span class="log-date">06/09</span>
-      </div>
-    </div><div class="log-row" onclick="openEditLog(&#39;i1012&#39;,&#39;l1781157225322&#39;)">
-      <span class="log-val">183 17:30</span>
-      <span class="log-val">197 21:05</span>
-      <span class="log-dtr">3:35</span>
-      <div class="log-meta">
-        <span class="log-weight">58.10kg</span>
-        <span class="log-date">06/11</span>
-      </div>
-    </div><div class="log-row" onclick="openEditLog(&#39;i1012&#39;,&#39;l1781228245321&#39;)">
-      <span class="log-val">183 16:35</span>
-      <span class="log-val">197 20:00</span>
-      <span class="log-dtr">3:25</span>
-      <div class="log-meta">
-        <span class="log-weight">58.26kg</span>
-        <span class="log-date">06/12</span>
-      </div>
-    </div><div class="log-row" onclick="openEditLog(&#39;i1012&#39;,&#39;l1781484405662&#39;)">
-      <span class="log-val">183 17:20</span>
-      <span class="log-val">197 20:40</span>
-      <span class="log-dtr">3:20</span>
-      <div class="log-meta">
-        <span class="log-weight">58.32kg</span>
-        <span class="log-date">06/15</span>
-      </div>
-    </div><div class="log-row" onclick="openEditLog(&#39;i1012&#39;,&#39;l1781572896141&#39;)">
-      <span class="log-val">183 17:40</span>
-      <span class="log-val">197 20:50</span>
-      <span class="log-dtr">3:10</span>
-      <div class="log-meta">
-        <span class="log-weight">58.40kg</span>
-        <span class="log-date">06/16</span>
-      </div>
-    </div><div class="log-row" onclick="openEditLog(&#39;i1012&#39;,&#39;l1781745739050&#39;)">
-      <span class="log-val">183 17:35</span>
-      <span class="log-val">197 20:50</span>
-      <span class="log-dtr">3:15</span>
-      <div class="log-meta">
-        
-        <span class="log-date">06/18</span>
-      </div>
-    </div><div class="log-row" onclick="openEditLog(&#39;i1012&#39;,&#39;l1781844284741&#39;)">
-      <span class="log-val">183 18:30</span>
-      <span class="log-val">198 22:15</span>
-      <span class="log-dtr">3:45</span>
-      <div class="log-meta">
-        <span class="log-weight">58.30kg</span>
-        <span class="log-date">06/19</span>
-      </div>
-    </div><div class="log-row" onclick="openEditLog(&#39;i1012&#39;,&#39;l1782190757460&#39;)">
-      <span class="log-val">183 17:50</span>
-      <span class="log-val">197 21:00</span>
-      <span class="log-dtr">3:10</span>
-      <div class="log-meta">
-        <span class="log-weight">58.08kg</span>
-        <span class="log-date">06/23</span>
-      </div>
-    </div></div>
-    <div class="more-row"><button class="more-btn" onclick="openDetail(&#39;i1012&#39;)">전체 28회 기록 보기</button></div>
-  </div><div class="item-card">
-    <div class="item-head">
-      <div class="item-name-wrap">
-        <span class="item-name">🔴베트남<span class="item-input">70kg</span></span>
-        
-      </div>
-      <div class="item-btns">
-        <button class="icon-btn" onclick="openAddLog(&#39;i1013&#39;)" title="배치 추가">＋</button>
-        <button class="icon-btn" onclick="openEditItem(&#39;i1013&#39;)" title="수정">✎</button>
-        <button class="icon-btn" onclick="confirmDeleteItem(&#39;i1013&#39;)" title="삭제">✕</button>
-      </div>
+    <div class="sheet-actions">
+      <button class="btn-cancel" onclick="closeAdd()">취소</button>
+      <button class="btn-save" onclick="saveOrder()">저장</button>
     </div>
-    <div class="log-table"><div class="log-thead">
-    <span>1차크랙</span><span>배출</span><span>DTR</span><span style="text-align:right">무게/날짜</span>
-  </div><div class="log-row" onclick="openEditLog(&#39;i1013&#39;,&#39;l1781152148154&#39;)">
-      <span class="log-val">184 19:25</span>
-      <span class="log-val">197 22:45</span>
-      <span class="log-dtr">3:20</span>
-      <div class="log-meta">
-        
-        <span class="log-date">06/11</span>
-      </div>
-    </div><div class="log-row" onclick="openEditLog(&#39;i1013&#39;,&#39;l1781225265249&#39;)">
-      <span class="log-val">184 17:30</span>
-      <span class="log-val">197 20:50</span>
-      <span class="log-dtr">3:20</span>
-      <div class="log-meta">
-        <span class="log-weight">58kg</span>
-        <span class="log-date">06/12</span>
-      </div>
-    </div><div class="log-row" onclick="openEditLog(&#39;i1013&#39;,&#39;l1781479570403&#39;)">
-      <span class="log-val">184 18:20</span>
-      <span class="log-val">197 21:30</span>
-      <span class="log-dtr">3:10</span>
-      <div class="log-meta">
-        
-        <span class="log-date">06/15</span>
-      </div>
-    </div><div class="log-row" onclick="openEditLog(&#39;i1013&#39;,&#39;l1781587101435&#39;)">
-      <span class="log-val">184 18:40</span>
-      <span class="log-val">197 21:55</span>
-      <span class="log-dtr">3:15</span>
-      <div class="log-meta">
-        
-        <span class="log-date">06/16</span>
-      </div>
-    </div><div class="log-row" onclick="openEditLog(&#39;i1013&#39;,&#39;l1781673742819&#39;)">
-      <span class="log-val">184 19:30</span>
-      <span class="log-val">197 22:50</span>
-      <span class="log-dtr">3:20</span>
-      <div class="log-meta">
-        
-        <span class="log-date">06/17</span>
-      </div>
-    </div><div class="log-row" onclick="openEditLog(&#39;i1013&#39;,&#39;l1781762430681&#39;)">
-      <span class="log-val">184 19:05</span>
-      <span class="log-val">197 21:45</span>
-      <span class="log-dtr">—</span>
-      <div class="log-meta">
-        
-        <span class="log-date">06/18</span>
-      </div>
-    </div><div class="log-row" onclick="openEditLog(&#39;i1013&#39;,&#39;l1781845969316&#39;)">
-      <span class="log-val">184 19:10</span>
-      <span class="log-val">198 22:30</span>
-      <span class="log-dtr">3:20</span>
-      <div class="log-meta">
-        
-        <span class="log-date">06/19</span>
-      </div>
-    </div><div class="memo-row"><span class="memo-icon">✎</span>184 off 198 out</div><div class="log-row" onclick="openEditLog(&#39;i1013&#39;,&#39;l1782084670158&#39;)">
-      <span class="log-val">184 19:20</span>
-      <span class="log-val">198 23:00</span>
-      <span class="log-dtr">3:40<span class="flag flag-first">1</span></span>
-      <div class="log-meta">
-        <span class="log-weight">57.80kg</span>
-        <span class="log-date">06/21</span>
-      </div>
-    </div><div class="log-row" onclick="openEditLog(&#39;i1013&#39;,&#39;l1782174413973&#39;)">
-      <span class="log-val">184 19:10</span>
-      <span class="log-val">198 22:40</span>
-      <span class="log-dtr">3:30</span>
-      <div class="log-meta">
-        <span class="log-weight">58.08kg</span>
-        <span class="log-date">06/23</span>
-      </div>
-    </div><div class="log-row" onclick="openEditLog(&#39;i1013&#39;,&#39;l1782189093428&#39;)">
-      <span class="log-val">184 20:05</span>
-      <span class="log-val">198 23:45</span>
-      <span class="log-dtr">3:40</span>
-      <div class="log-meta">
-        <span class="log-weight">58.12kg</span>
-        <span class="log-date">06/23</span>
-      </div>
-    </div></div>
-    <div class="more-row"><button class="more-btn" onclick="openDetail(&#39;i1013&#39;)">전체 27회 기록 보기</button></div>
-  </div><div class="item-card">
-    <div class="item-head">
-      <div class="item-name-wrap">
-        <span class="item-name">🔴브라질<span class="item-input">70kg</span></span>
-        
-      </div>
-      <div class="item-btns">
-        <button class="icon-btn" onclick="openAddLog(&#39;i1005&#39;)" title="배치 추가">＋</button>
-        <button class="icon-btn" onclick="openEditItem(&#39;i1005&#39;)" title="수정">✎</button>
-        <button class="icon-btn" onclick="confirmDeleteItem(&#39;i1005&#39;)" title="삭제">✕</button>
-      </div>
-    </div>
-    <div class="log-table"><div class="log-thead">
-    <span>1차크랙</span><span>배출</span><span>DTR</span><span style="text-align:right">무게/날짜</span>
-  </div><div class="log-row" onclick="openEditLog(&#39;i1005&#39;,&#39;l100073&#39;)">
-      <span class="log-val">181 17:40</span>
-      <span class="log-val">189 19:20</span>
-      <span class="log-dtr">1:40</span>
-      <div class="log-meta">
-        <span class="log-weight">59.52kg</span>
-        <span class="log-date">—</span>
-      </div>
-    </div><div class="log-row" onclick="openEditLog(&#39;i1005&#39;,&#39;l100074&#39;)">
-      <span class="log-val">181 17:50</span>
-      <span class="log-val">189 19:30</span>
-      <span class="log-dtr">1:40</span>
-      <div class="log-meta">
-        
-        <span class="log-date">—</span>
-      </div>
-    </div><div class="log-row" onclick="openEditLog(&#39;i1005&#39;,&#39;l1780898633115&#39;)">
-      <span class="log-val">181 16:30</span>
-      <span class="log-val">189 18:00</span>
-      <span class="log-dtr">1:30</span>
-      <div class="log-meta">
-        
-        <span class="log-date">06/08</span>
-      </div>
-    </div><div class="log-row" onclick="openEditLog(&#39;i1005&#39;,&#39;l1781056578487&#39;)">
-      <span class="log-val">181 16:45</span>
-      <span class="log-val">188 18:25</span>
-      <span class="log-dtr">1:40</span>
-      <div class="log-meta">
-        <span class="log-weight">59.94kg</span>
-        <span class="log-date">06/10</span>
-      </div>
-    </div><div class="log-row" onclick="openEditLog(&#39;i1005&#39;,&#39;l1781158706292&#39;)">
-      <span class="log-val">181 16:25</span>
-      <span class="log-val">188 18:10</span>
-      <span class="log-dtr">1:45</span>
-      <div class="log-meta">
-        
-        <span class="log-date">06/11</span>
-      </div>
-    </div><div class="log-row" onclick="openEditLog(&#39;i1005&#39;,&#39;l1781485899732&#39;)">
-      <span class="log-val">181 16:10</span>
-      <span class="log-val">188 17:50</span>
-      <span class="log-dtr">1:40</span>
-      <div class="log-meta">
-        <span class="log-weight">60.40kg</span>
-        <span class="log-date">06/15</span>
-      </div>
-    </div><div class="memo-row"><span class="memo-icon">✎</span>생두입고17/18</div><div class="log-row" onclick="openEditLog(&#39;i1005&#39;,&#39;l1781661249067&#39;)">
-      <span class="log-val">181 15:50</span>
-      <span class="log-val">188 17:30</span>
-      <span class="log-dtr">1:40</span>
-      <div class="log-meta">
-        <span class="log-weight">60.44kg</span>
-        <span class="log-date">06/17</span>
-      </div>
-    </div><div class="log-row" onclick="openEditLog(&#39;i1005&#39;,&#39;l1781827531439&#39;)">
-      <span class="log-val">181 17:00</span>
-      <span class="log-val">188 18:40</span>
-      <span class="log-dtr">1:40<span class="flag flag-first">1</span></span>
-      <div class="log-meta">
-        <span class="log-weight">60.52kg</span>
-        <span class="log-date">06/19</span>
-      </div>
-    </div><div class="log-row" onclick="openEditLog(&#39;i1005&#39;,&#39;l1782088037440&#39;)">
-      <span class="log-val">181 16:40</span>
-      <span class="log-val">188 18:20</span>
-      <span class="log-dtr">1:40</span>
-      <div class="log-meta">
-        <span class="log-weight">60.42kg</span>
-        <span class="log-date">06/22</span>
-      </div>
-    </div><div class="log-row" onclick="openEditLog(&#39;i1005&#39;,&#39;l1782179655545&#39;)">
-      <span class="log-val">181 17:15</span>
-      <span class="log-val">188 19:00</span>
-      <span class="log-dtr">1:45</span>
-      <div class="log-meta">
-        
-        <span class="log-date">06/23</span>
-      </div>
-    </div></div>
-    <div class="more-row"><button class="more-btn" onclick="openDetail(&#39;i1005&#39;)">전체 28회 기록 보기</button></div>
-  </div><div class="item-card">
-    <div class="item-head">
-      <div class="item-name-wrap">
-        <span class="item-name">🔴인도네시아<span class="item-input">70kg</span></span>
-        
-      </div>
-      <div class="item-btns">
-        <button class="icon-btn" onclick="openAddLog(&#39;i1011&#39;)" title="배치 추가">＋</button>
-        <button class="icon-btn" onclick="openEditItem(&#39;i1011&#39;)" title="수정">✎</button>
-        <button class="icon-btn" onclick="confirmDeleteItem(&#39;i1011&#39;)" title="삭제">✕</button>
-      </div>
-    </div>
-    <div class="log-table"><div class="log-thead">
-    <span>1차크랙</span><span>배출</span><span>DTR</span><span style="text-align:right">무게/날짜</span>
-  </div><div class="log-row" onclick="openEditLog(&#39;i1011&#39;,&#39;l100125&#39;)">
-      <span class="log-val">182 17:10</span>
-      <span class="log-val">189 20:10</span>
-      <span class="log-dtr">3:00</span>
-      <div class="log-meta">
-        <span class="log-weight">58.32kg</span>
-        <span class="log-date">—</span>
-      </div>
-    </div><div class="log-row" onclick="openEditLog(&#39;i1011&#39;,&#39;l100126&#39;)">
-      <span class="log-val">182 17:00</span>
-      <span class="log-val">189 20:00</span>
-      <span class="log-dtr">3:00</span>
-      <div class="log-meta">
-        
-        <span class="log-date">—</span>
-      </div>
-    </div><div class="log-row" onclick="openEditLog(&#39;i1011&#39;,&#39;l100127&#39;)">
-      <span class="log-val">182 16:30</span>
-      <span class="log-val">191 19:30</span>
-      <span class="log-dtr">3:00</span>
-      <div class="log-meta">
-        <span class="log-weight">57.92kg</span>
-        <span class="log-date">—</span>
-      </div>
-    </div><div class="log-row" onclick="openEditLog(&#39;i1011&#39;,&#39;l100128&#39;)">
-      <span class="log-val">182 16:20</span>
-      <span class="log-val">191 19:20</span>
-      <span class="log-dtr">3:00</span>
-      <div class="log-meta">
-        
-        <span class="log-date">—</span>
-      </div>
-    </div><div class="log-row" onclick="openEditLog(&#39;i1011&#39;,&#39;l100129&#39;)">
-      <span class="log-val">182 19:10</span>
-      <span class="log-val">191 22:10</span>
-      <span class="log-dtr">3:00</span>
-      <div class="log-meta">
-        <span class="log-weight">58.00kg</span>
-        <span class="log-date">—</span>
-      </div>
-    </div><div class="log-row" onclick="openEditLog(&#39;i1011&#39;,&#39;l100130&#39;)">
-      <span class="log-val">182 17:20</span>
-      <span class="log-val">190 20:20</span>
-      <span class="log-dtr">3:00</span>
-      <div class="log-meta">
-        <span class="log-weight">58.24kg</span>
-        <span class="log-date">—</span>
-      </div>
-    </div><div class="log-row" onclick="openEditLog(&#39;i1011&#39;,&#39;l100131&#39;)">
-      <span class="log-val">182 19:00</span>
-      <span class="log-val">190 22:00</span>
-      <span class="log-dtr">3:00</span>
-      <div class="log-meta">
-        <span class="log-weight">57.94kg</span>
-        <span class="log-date">—</span>
-      </div>
-    </div><div class="log-row" onclick="openEditLog(&#39;i1011&#39;,&#39;l1780890662317&#39;)">
-      <span class="log-val">182 19:05</span>
-      <span class="log-val">188 21:05</span>
-      <span class="log-dtr">3:00<span class="flag flag-first">1</span></span>
-      <div class="log-meta">
-        <span class="log-weight">58.34kg</span>
-        <span class="log-date">06/08</span>
-      </div>
-    </div><div class="memo-row"><span class="memo-icon">✎</span>6/8입고</div><div class="log-row" onclick="openEditLog(&#39;i1011&#39;,&#39;l1781483030327&#39;)">
-      <span class="log-val">182 17:40</span>
-      <span class="log-val">190 20:40</span>
-      <span class="log-dtr">3:00</span>
-      <div class="log-meta">
-        <span class="log-weight">58.38kg</span>
-        <span class="log-date">06/15</span>
-      </div>
-    </div><div class="log-row" onclick="openEditLog(&#39;i1011&#39;,&#39;l1782107290051&#39;)">
-      <span class="log-val">182 18:20</span>
-      <span class="log-val">190 21:20</span>
-      <span class="log-dtr">3:00</span>
-      <div class="log-meta">
-        <span class="log-weight">58.34kg</span>
-        <span class="log-date">06/22</span>
-      </div>
-    </div></div>
-    <div class="more-row"><button class="more-btn" onclick="openDetail(&#39;i1011&#39;)">전체 15회 기록 보기</button></div>
-  </div><div class="item-card">
-    <div class="item-head">
-      <div class="item-name-wrap">
-        <span class="item-name">🔴에티오피아<span class="item-input">70kg</span></span>
-        
-      </div>
-      <div class="item-btns">
-        <button class="icon-btn" onclick="openAddLog(&#39;i1007&#39;)" title="배치 추가">＋</button>
-        <button class="icon-btn" onclick="openEditItem(&#39;i1007&#39;)" title="수정">✎</button>
-        <button class="icon-btn" onclick="confirmDeleteItem(&#39;i1007&#39;)" title="삭제">✕</button>
-      </div>
-    </div>
-    <div class="log-table"><div class="log-thead">
-    <span>1차크랙</span><span>배출</span><span>DTR</span><span style="text-align:right">무게/날짜</span>
-  </div><div class="log-row" onclick="openEditLog(&#39;i1007&#39;,&#39;l100091&#39;)">
-      <span class="log-val">181 16:45</span>
-      <span class="log-val">188 17:55</span>
-      <span class="log-dtr">1:10</span>
-      <div class="log-meta">
-        
-        <span class="log-date">—</span>
-      </div>
-    </div><div class="log-row" onclick="openEditLog(&#39;i1007&#39;,&#39;l100092&#39;)">
-      <span class="log-val">181 16:20</span>
-      <span class="log-val">188 16:30</span>
-      <span class="log-dtr">1:10</span>
-      <div class="log-meta">
-        
-        <span class="log-date">—</span>
-      </div>
-    </div><div class="log-row" onclick="openEditLog(&#39;i1007&#39;,&#39;l100093&#39;)">
-      <span class="log-val">180 16:10</span>
-      <span class="log-val">187 17:20</span>
-      <span class="log-dtr">1:10</span>
-      <div class="log-meta">
-        
-        <span class="log-date">—</span>
-      </div>
-    </div><div class="log-row" onclick="openEditLog(&#39;i1007&#39;,&#39;l100094&#39;)">
-      <span class="log-val">180 16:20</span>
-      <span class="log-val">187 17:30</span>
-      <span class="log-dtr">1:10</span>
-      <div class="log-meta">
-        <span class="log-weight">59.86kg</span>
-        <span class="log-date">—</span>
-      </div>
-    </div><div class="log-row" onclick="openEditLog(&#39;i1007&#39;,&#39;l100095&#39;)">
-      <span class="log-val">181 16:10</span>
-      <span class="log-val">187 17:20</span>
-      <span class="log-dtr">1:10</span>
-      <div class="log-meta">
-        
-        <span class="log-date">—</span>
-      </div>
-    </div><div class="log-row" onclick="openEditLog(&#39;i1007&#39;,&#39;l100096&#39;)">
-      <span class="log-val">181 16:30</span>
-      <span class="log-val">187 17:40</span>
-      <span class="log-dtr">1:10</span>
-      <div class="log-meta">
-        <span class="log-weight">60.40kg</span>
-        <span class="log-date">—</span>
-      </div>
-    </div><div class="log-row" onclick="openEditLog(&#39;i1007&#39;,&#39;l100097&#39;)">
-      <span class="log-val">181 16:30</span>
-      <span class="log-val">187 17:40</span>
-      <span class="log-dtr">1:10</span>
-      <div class="log-meta">
-        <span class="log-weight">60.16kg</span>
-        <span class="log-date">—</span>
-      </div>
-    </div><div class="log-row" onclick="openEditLog(&#39;i1007&#39;,&#39;l1780897174619&#39;)">
-      <span class="log-val">181 17:00</span>
-      <span class="log-val">187 18:10</span>
-      <span class="log-dtr">1:10</span>
-      <div class="log-meta">
-        <span class="log-weight">59.82kg</span>
-        <span class="log-date">06/08</span>
-      </div>
-    </div><div class="log-row" onclick="openEditLog(&#39;i1007&#39;,&#39;l1781223582660&#39;)">
-      <span class="log-val">181 17:35</span>
-      <span class="log-val">187 18:45</span>
-      <span class="log-dtr">1:10<span class="flag flag-first">1</span></span>
-      <div class="log-meta">
-        <span class="log-weight">60.24kg</span>
-        <span class="log-date">06/12</span>
-      </div>
-    </div><div class="log-row" onclick="openEditLog(&#39;i1007&#39;,&#39;l1782103769667&#39;)">
-      <span class="log-val">181 17:25</span>
-      <span class="log-val">197 18:35</span>
-      <span class="log-dtr">1:10</span>
-      <div class="log-meta">
-        <span class="log-weight">59.82kg</span>
-        <span class="log-date">06/22</span>
-      </div>
-    </div></div>
-    <div class="more-row"><button class="more-btn" onclick="openDetail(&#39;i1007&#39;)">전체 14회 기록 보기</button></div>
-  </div><div class="item-card">
-    <div class="item-head">
-      <div class="item-name-wrap">
-        <span class="item-name">🔴거먹구름<span class="item-input">70kg</span></span>
-        <div class="item-blend">브라질47%(32.9)에티20%(46.9)베트남33%(70)</div>
-      </div>
-      <div class="item-btns">
-        <button class="icon-btn" onclick="openAddLog(&#39;i1015&#39;)" title="배치 추가">＋</button>
-        <button class="icon-btn" onclick="openEditItem(&#39;i1015&#39;)" title="수정">✎</button>
-        <button class="icon-btn" onclick="confirmDeleteItem(&#39;i1015&#39;)" title="삭제">✕</button>
-      </div>
-    </div>
-    <div class="log-table"><div class="log-thead">
-    <span>1차크랙</span><span>배출</span><span>DTR</span><span style="text-align:right">무게/날짜</span>
-  </div><div class="log-row" onclick="openEditLog(&#39;i1015&#39;,&#39;l100185&#39;)">
-      <span class="log-val">184 17:30</span>
-      <span class="log-val">199 21:00</span>
-      <span class="log-dtr">3:30</span>
-      <div class="log-meta">
-        
-        <span class="log-date">—</span>
-      </div>
-    </div><div class="log-row" onclick="openEditLog(&#39;i1015&#39;,&#39;l100186&#39;)">
-      <span class="log-val">184 17:25</span>
-      <span class="log-val">200 21:00</span>
-      <span class="log-dtr">3:35</span>
-      <div class="log-meta">
-        
-        <span class="log-date">—</span>
-      </div>
-    </div><div class="log-row" onclick="openEditLog(&#39;i1015&#39;,&#39;l100187&#39;)">
-      <span class="log-val">184 19:40</span>
-      <span class="log-val">200 23:25</span>
-      <span class="log-dtr">3:45</span>
-      <div class="log-meta">
-        
-        <span class="log-date">—</span>
-      </div>
-    </div><div class="log-row" onclick="openEditLog(&#39;i1015&#39;,&#39;l100188&#39;)">
-      <span class="log-val">184 17:35</span>
-      <span class="log-val">200 21:10</span>
-      <span class="log-dtr">3:35</span>
-      <div class="log-meta">
-        <span class="log-weight">57.50kg</span>
-        <span class="log-date">—</span>
-      </div>
-    </div><div class="log-row" onclick="openEditLog(&#39;i1015&#39;,&#39;l1780979655782&#39;)">
-      <span class="log-val">184 18:55</span>
-      <span class="log-val">200 22:30</span>
-      <span class="log-dtr">3:35</span>
-      <div class="log-meta">
-        <span class="log-weight">57.62kg</span>
-        <span class="log-date">06/09</span>
-      </div>
-    </div><div class="log-row" onclick="openEditLog(&#39;i1015&#39;,&#39;l1781069933534&#39;)">
-      <span class="log-val">184 17:30</span>
-      <span class="log-val">200 21:20</span>
-      <span class="log-dtr">3:50</span>
-      <div class="log-meta">
-        <span class="log-weight">57.56kg</span>
-        <span class="log-date">06/10</span>
-      </div>
-    </div><div class="log-row" onclick="openEditLog(&#39;i1015&#39;,&#39;l1781239441128&#39;)">
-      <span class="log-val">184 17:30</span>
-      <span class="log-val">200 21:20</span>
-      <span class="log-dtr">3:50</span>
-      <div class="log-meta">
-        
-        <span class="log-date">06/12</span>
-      </div>
-    </div><div class="log-row" onclick="openEditLog(&#39;i1015&#39;,&#39;l1781675436840&#39;)">
-      <span class="log-val">184 18:40</span>
-      <span class="log-val">200 22:15</span>
-      <span class="log-dtr">3:35</span>
-      <div class="log-meta">
-        <span class="log-weight">58.00kg</span>
-        <span class="log-date">06/17</span>
-      </div>
-    </div><div class="log-row" onclick="openEditLog(&#39;i1015&#39;,&#39;l1781840703886&#39;)">
-      <span class="log-val">184 19:10</span>
-      <span class="log-val">201 23:10</span>
-      <span class="log-dtr">4:00<span class="flag flag-first">1</span></span>
-      <div class="log-meta">
-        <span class="log-weight">57.72kg</span>
-        <span class="log-date">06/19</span>
-      </div>
-    </div><div class="log-row" onclick="openEditLog(&#39;i1015&#39;,&#39;l1782102015341&#39;)">
-      <span class="log-val">184 18:10</span>
-      <span class="log-val">201 22:10</span>
-      <span class="log-dtr">4:00</span>
-      <div class="log-meta">
-        <span class="log-weight">57.50kg</span>
-        <span class="log-date">06/22</span>
-      </div>
-    </div></div>
-    <div class="more-row"><button class="more-btn" onclick="openDetail(&#39;i1015&#39;)">전체 16회 기록 보기</button></div>
-  </div><div class="item-card">
-    <div class="item-head">
-      <div class="item-name-wrap">
-        <span class="item-name">🔴디카페인<span class="item-input">70kg</span></span>
-        
-      </div>
-      <div class="item-btns">
-        <button class="icon-btn" onclick="openAddLog(&#39;i1014&#39;)" title="배치 추가">＋</button>
-        <button class="icon-btn" onclick="openEditItem(&#39;i1014&#39;)" title="수정">✎</button>
-        <button class="icon-btn" onclick="confirmDeleteItem(&#39;i1014&#39;)" title="삭제">✕</button>
-      </div>
-    </div>
-    <div class="log-table"><div class="log-thead">
-    <span>1차크랙</span><span>배출</span><span>DTR</span><span style="text-align:right">무게/날짜</span>
-  </div><div class="log-row" onclick="openEditLog(&#39;i1014&#39;,&#39;l100172&#39;)">
-      <span class="log-val">182 16:00</span>
-      <span class="log-val">195 20:00</span>
-      <span class="log-dtr">4:00</span>
-      <div class="log-meta">
-        <span class="log-weight">58.10kg</span>
-        <span class="log-date">—</span>
-      </div>
-    </div><div class="log-row" onclick="openEditLog(&#39;i1014&#39;,&#39;l100173&#39;)">
-      <span class="log-val">182 15:50</span>
-      <span class="log-val">195 19:45</span>
-      <span class="log-dtr">3:55</span>
-      <div class="log-meta">
-        
-        <span class="log-date">—</span>
-      </div>
-    </div><div class="log-row" onclick="openEditLog(&#39;i1014&#39;,&#39;l100174&#39;)">
-      <span class="log-val">182 16:30</span>
-      <span class="log-val">195 20:00</span>
-      <span class="log-dtr">3:30</span>
-      <div class="log-meta">
-        
-        <span class="log-date">—</span>
-      </div>
-    </div><div class="log-row" onclick="openEditLog(&#39;i1014&#39;,&#39;l100175&#39;)">
-      <span class="log-val">182 15:50</span>
-      <span class="log-val">195 18:55</span>
-      <span class="log-dtr">3:15</span>
-      <div class="log-meta">
-        
-        <span class="log-date">—</span>
-      </div>
-    </div><div class="log-row" onclick="openEditLog(&#39;i1014&#39;,&#39;l100176&#39;)">
-      <span class="log-val">181 16:30</span>
-      <span class="log-val">195 20:00</span>
-      <span class="log-dtr">3:30</span>
-      <div class="log-meta">
-        <span class="log-weight">57.42kg</span>
-        <span class="log-date">—</span>
-      </div>
-    </div><div class="log-row" onclick="openEditLog(&#39;i1014&#39;,&#39;l100177&#39;)">
-      <span class="log-val">182 17:35</span>
-      <span class="log-val">195 22:00</span>
-      <span class="log-dtr">4:25</span>
-      <div class="log-meta">
-        <span class="log-weight">57.02kg</span>
-        <span class="log-date">—</span>
-      </div>
-    </div><div class="log-row" onclick="openEditLog(&#39;i1014&#39;,&#39;l100178&#39;)">
-      <span class="log-val">182 16:50</span>
-      <span class="log-val">195 20:10</span>
-      <span class="log-dtr">3:20</span>
-      <div class="log-meta">
-        <span class="log-weight">57.78kg</span>
-        <span class="log-date">—</span>
-      </div>
-    </div><div class="log-row" onclick="openEditLog(&#39;i1014&#39;,&#39;l1780892429425&#39;)">
-      <span class="log-val">182 17:10</span>
-      <span class="log-val">196 21:00</span>
-      <span class="log-dtr">3:50</span>
-      <div class="log-meta">
-        <span class="log-weight">57.74kg</span>
-        <span class="log-date">06/08</span>
-      </div>
-    </div><div class="log-row" onclick="openEditLog(&#39;i1014&#39;,&#39;l1781498934473&#39;)">
-      <span class="log-val">182 17:00</span>
-      <span class="log-val">195 20:30</span>
-      <span class="log-dtr">3:30</span>
-      <div class="log-meta">
-        <span class="log-weight">57.98kg</span>
-        <span class="log-date">06/15</span>
-      </div>
-    </div><div class="log-row" onclick="openEditLog(&#39;i1014&#39;,&#39;l1782089501622&#39;)">
-      <span class="log-val">182 17:15</span>
-      <span class="log-val">196 20:45</span>
-      <span class="log-dtr">3:30</span>
-      <div class="log-meta">
-        <span class="log-weight">57.84kg</span>
-        <span class="log-date">06/22</span>
-      </div>
-    </div></div>
-    <div class="more-row"><button class="more-btn" onclick="openDetail(&#39;i1014&#39;)">전체 18회 기록 보기</button></div>
-  </div><div class="item-card">
-    <div class="item-head">
-      <div class="item-name-wrap">
-        <span class="item-name">🔴콜롬비아<span class="item-input">70kg</span></span>
-        
-      </div>
-      <div class="item-btns">
-        <button class="icon-btn" onclick="openAddLog(&#39;i1009&#39;)" title="배치 추가">＋</button>
-        <button class="icon-btn" onclick="openEditItem(&#39;i1009&#39;)" title="수정">✎</button>
-        <button class="icon-btn" onclick="confirmDeleteItem(&#39;i1009&#39;)" title="삭제">✕</button>
-      </div>
-    </div>
-    <div class="log-table"><div class="log-thead">
-    <span>1차크랙</span><span>배출</span><span>DTR</span><span style="text-align:right">무게/날짜</span>
-  </div><div class="log-row" onclick="openEditLog(&#39;i1009&#39;,&#39;l100109&#39;)">
-      <span class="log-val">182 17:20</span>
-      <span class="log-val">190 19:40</span>
-      <span class="log-dtr">2:25</span>
-      <div class="log-meta">
-        <span class="log-weight">58.64kg</span>
-        <span class="log-date">—</span>
-      </div>
-    </div><div class="log-row" onclick="openEditLog(&#39;i1009&#39;,&#39;l100110&#39;)">
-      <span class="log-val">182 18:00</span>
-      <span class="log-val">190 20:20</span>
-      <span class="log-dtr">2:20</span>
-      <div class="log-meta">
-        <span class="log-weight">58.46kg</span>
-        <span class="log-date">—</span>
-      </div>
-    </div><div class="log-row" onclick="openEditLog(&#39;i1009&#39;,&#39;l100111&#39;)">
-      <span class="log-val">182 18:00</span>
-      <span class="log-val">188 20:20</span>
-      <span class="log-dtr">2:20</span>
-      <div class="log-meta">
-        <span class="log-weight">58.42kg</span>
-        <span class="log-date">—</span>
-      </div>
-    </div><div class="log-row" onclick="openEditLog(&#39;i1009&#39;,&#39;l100112&#39;)">
-      <span class="log-val">182 18:15</span>
-      <span class="log-val">188 20:35</span>
-      <span class="log-dtr">2:20</span>
-      <div class="log-meta">
-        <span class="log-weight">58.38kg</span>
-        <span class="log-date">—</span>
-      </div>
-    </div><div class="log-row" onclick="openEditLog(&#39;i1009&#39;,&#39;l100113&#39;)">
-      <span class="log-val">182 16:25</span>
-      <span class="log-val">190 18:45</span>
-      <span class="log-dtr">2:20</span>
-      <div class="log-meta">
-        <span class="log-weight">58kg</span>
-        <span class="log-date">—</span>
-      </div>
-    </div><div class="log-row" onclick="openEditLog(&#39;i1009&#39;,&#39;l100114&#39;)">
-      <span class="log-val">181 16:35</span>
-      <span class="log-val">190 18:55</span>
-      <span class="log-dtr">2:20</span>
-      <div class="log-meta">
-        <span class="log-weight">58kg</span>
-        <span class="log-date">—</span>
-      </div>
-    </div><div class="log-row" onclick="openEditLog(&#39;i1009&#39;,&#39;l100115&#39;)">
-      <span class="log-val">182 18:10</span>
-      <span class="log-val">190 20:40</span>
-      <span class="log-dtr">2:30</span>
-      <div class="log-meta">
-        <span class="log-weight">58.02kg</span>
-        <span class="log-date">—</span>
-      </div>
-    </div><div class="log-row" onclick="openEditLog(&#39;i1009&#39;,&#39;l100116&#39;)">
-      <span class="log-val">182 17:50</span>
-      <span class="log-val">190 20:10</span>
-      <span class="log-dtr">2:20</span>
-      <div class="log-meta">
-        <span class="log-weight">58.04kg</span>
-        <span class="log-date">—</span>
-      </div>
-    </div><div class="log-row" onclick="openEditLog(&#39;i1009&#39;,&#39;l1781226683824&#39;)">
-      <span class="log-val">181 17:30</span>
-      <span class="log-val">192 19:30</span>
-      <span class="log-dtr">2:00</span>
-      <div class="log-meta">
-        <span class="log-weight">58.38kg</span>
-        <span class="log-date">06/12</span>
-      </div>
-    </div><div class="memo-row"><span class="memo-icon">✎</span>로스팅점검</div><div class="log-row" onclick="openEditLog(&#39;i1009&#39;,&#39;l1781842344623&#39;)">
-      <span class="log-val">182 18:00</span>
-      <span class="log-val">191 20:00</span>
-      <span class="log-dtr">2:00</span>
-      <div class="log-meta">
-        <span class="log-weight">58.36kg</span>
-        <span class="log-date">06/19</span>
-      </div>
-    </div><div class="memo-row"><span class="memo-icon">✎</span>DTR 2:00 변경</div></div>
-    
-  </div><div class="item-card">
-    <div class="item-head">
-      <div class="item-name-wrap">
-        <span class="item-name">🔴예가체프G2<span class="item-input">70kg</span></span>
-        
-      </div>
-      <div class="item-btns">
-        <button class="icon-btn" onclick="openAddLog(&#39;i1008&#39;)" title="배치 추가">＋</button>
-        <button class="icon-btn" onclick="openEditItem(&#39;i1008&#39;)" title="수정">✎</button>
-        <button class="icon-btn" onclick="confirmDeleteItem(&#39;i1008&#39;)" title="삭제">✕</button>
-      </div>
-    </div>
-    <div class="log-table"><div class="log-thead">
-    <span>1차크랙</span><span>배출</span><span>DTR</span><span style="text-align:right">무게/날짜</span>
-  </div><div class="log-row" onclick="openEditLog(&#39;i1008&#39;,&#39;l100100&#39;)">
-      <span class="log-val">181 16:20</span>
-      <span class="log-val">188 17:30</span>
-      <span class="log-dtr">1:10</span>
-      <div class="log-meta">
-        <span class="log-weight">59.36kg</span>
-        <span class="log-date">—</span>
-      </div>
-    </div><div class="log-row" onclick="openEditLog(&#39;i1008&#39;,&#39;l100101&#39;)">
-      <span class="log-val">180 17:25</span>
-      <span class="log-val">186 18:35</span>
-      <span class="log-dtr">1:10</span>
-      <div class="log-meta">
-        <span class="log-weight">59.82kg</span>
-        <span class="log-date">—</span>
-      </div>
-    </div><div class="log-row" onclick="openEditLog(&#39;i1008&#39;,&#39;l100102&#39;)">
-      <span class="log-val">181 17:40</span>
-      <span class="log-val">188 19:00</span>
-      <span class="log-dtr">1:20</span>
-      <div class="log-meta">
-        <span class="log-weight">59.48kg</span>
-        <span class="log-date">—</span>
-      </div>
-    </div><div class="log-row" onclick="openEditLog(&#39;i1008&#39;,&#39;l100103&#39;)">
-      <span class="log-val">181 18:15</span>
-      <span class="log-val">187 19:25</span>
-      <span class="log-dtr">1:10</span>
-      <div class="log-meta">
-        <span class="log-weight">59.66kg</span>
-        <span class="log-date">—</span>
-      </div>
-    </div><div class="log-row" onclick="openEditLog(&#39;i1008&#39;,&#39;l100104&#39;)">
-      <span class="log-val">181 16:50</span>
-      <span class="log-val">185.5 18:00</span>
-      <span class="log-dtr">1:10</span>
-      <div class="log-meta">
-        <span class="log-weight">60.04kg</span>
-        <span class="log-date">—</span>
-      </div>
-    </div><div class="log-row" onclick="openEditLog(&#39;i1008&#39;,&#39;l100105&#39;)">
-      <span class="log-val">181 14:10</span>
-      <span class="log-val">186 15:20</span>
-      <span class="log-dtr">1:10</span>
-      <div class="log-meta">
-        <span class="log-weight">60.40kg</span>
-        <span class="log-date">—</span>
-      </div>
-    </div><div class="log-row" onclick="openEditLog(&#39;i1008&#39;,&#39;l100106&#39;)">
-      <span class="log-val">181 16:30</span>
-      <span class="log-val">186 17:40</span>
-      <span class="log-dtr">1:10</span>
-      <div class="log-meta">
-        
-        <span class="log-date">—</span>
-      </div>
-    </div><div class="log-row" onclick="openEditLog(&#39;i1008&#39;,&#39;l100107&#39;)">
-      <span class="log-val">180 15:10</span>
-      <span class="log-val">185 16:20</span>
-      <span class="log-dtr">1:10</span>
-      <div class="log-meta">
-        
-        <span class="log-date">—</span>
-      </div>
-    </div><div class="log-row" onclick="openEditLog(&#39;i1008&#39;,&#39;l100108&#39;)">
-      <span class="log-val">181 17:10</span>
-      <span class="log-val">185.5 18:20</span>
-      <span class="log-dtr">1:10</span>
-      <div class="log-meta">
-        <span class="log-weight">59.96kg</span>
-        <span class="log-date">—</span>
-      </div>
-    </div><div class="log-row" onclick="openEditLog(&#39;i1008&#39;,&#39;l1781502147124&#39;)">
-      <span class="log-val">180 15:50</span>
-      <span class="log-val">185 17:10</span>
-      <span class="log-dtr">1:20</span>
-      <div class="log-meta">
-        <span class="log-weight">60.76kg</span>
-        <span class="log-date">06/15</span>
-      </div>
-    </div></div>
-    <div class="more-row"><button class="more-btn" onclick="openDetail(&#39;i1008&#39;)">전체 12회 기록 보기</button></div>
-  </div><div class="item-card">
-    <div class="item-head">
-      <div class="item-name-wrap">
-        <span class="item-name">🔴크랙크랙<span class="item-input">70kg</span></span>
-        <div class="item-blend">콜롬비아 5 : 온두라스 4 : 에티오피아 1</div>
-      </div>
-      <div class="item-btns">
-        <button class="icon-btn" onclick="openAddLog(&#39;i1781499283597&#39;)" title="배치 추가">＋</button>
-        <button class="icon-btn" onclick="openEditItem(&#39;i1781499283597&#39;)" title="수정">✎</button>
-        <button class="icon-btn" onclick="confirmDeleteItem(&#39;i1781499283597&#39;)" title="삭제">✕</button>
-      </div>
-    </div>
-    <div class="log-table"><div class="log-thead">
-    <span>1차크랙</span><span>배출</span><span>DTR</span><span style="text-align:right">무게/날짜</span>
-  </div><div class="log-row" onclick="openEditLog(&#39;i1781499283597&#39;,&#39;l1781499303582&#39;)">
-      <span class="log-val">183 17:55</span>
-      <span class="log-val">198.5 20:55</span>
-      <span class="log-dtr">3:00</span>
-      <div class="log-meta">
-        <span class="log-weight">57.24kg</span>
-        <span class="log-date">06/15</span>
-      </div>
-    </div></div>
-    
-  </div><div class="item-card">
-    <div class="item-head">
-      <div class="item-name-wrap">
-        <span class="item-name">🔴반미362(사용X)<span class="item-input">57.5kg</span></span>
-        <div class="item-blend">브라질 5(28.75) : 베트남 3(46) : 에티 2(57.5)</div>
-      </div>
-      <div class="item-btns">
-        <button class="icon-btn" onclick="openAddLog(&#39;i1006&#39;)" title="배치 추가">＋</button>
-        <button class="icon-btn" onclick="openEditItem(&#39;i1006&#39;)" title="수정">✎</button>
-        <button class="icon-btn" onclick="confirmDeleteItem(&#39;i1006&#39;)" title="삭제">✕</button>
-      </div>
-    </div>
-    <div class="log-table"><div class="log-thead">
-    <span>1차크랙</span><span>배출</span><span>DTR</span><span style="text-align:right">무게/날짜</span>
-  </div><div class="log-row" onclick="openEditLog(&#39;i1006&#39;,&#39;l100079&#39;)">
-      <span class="log-val">185 14:10</span>
-      <span class="log-val">196 17:40</span>
-      <span class="log-dtr">3:30</span>
-      <div class="log-meta">
-        <span class="log-weight">47.46kg</span>
-        <span class="log-date">—</span>
-      </div>
-    </div><div class="log-row" onclick="openEditLog(&#39;i1006&#39;,&#39;l100080&#39;)">
-      <span class="log-val">184 14:55</span>
-      <span class="log-val">195 17:15</span>
-      <span class="log-dtr">2:20</span>
-      <div class="log-meta">
-        
-        <span class="log-date">—</span>
-      </div>
-    </div><div class="log-row" onclick="openEditLog(&#39;i1006&#39;,&#39;l100081&#39;)">
-      <span class="log-val">183 13:20</span>
-      <span class="log-val">196 15:50</span>
-      <span class="log-dtr">2:30</span>
-      <div class="log-meta">
-        <span class="log-weight">48.00kg</span>
-        <span class="log-date">—</span>
-      </div>
-    </div><div class="log-row" onclick="openEditLog(&#39;i1006&#39;,&#39;l100082&#39;)">
-      <span class="log-val">183 15:05</span>
-      <span class="log-val">196 17:35</span>
-      <span class="log-dtr">2:30</span>
-      <div class="log-meta">
-        <span class="log-weight">48.02kg</span>
-        <span class="log-date">—</span>
-      </div>
-    </div><div class="log-row" onclick="openEditLog(&#39;i1006&#39;,&#39;l100083&#39;)">
-      <span class="log-val">183 13:50</span>
-      <span class="log-val">196 16:30</span>
-      <span class="log-dtr">2:40</span>
-      <div class="log-meta">
-        
-        <span class="log-date">—</span>
-      </div>
-    </div><div class="log-row" onclick="openEditLog(&#39;i1006&#39;,&#39;l100084&#39;)">
-      <span class="log-val">183 14:00</span>
-      <span class="log-val">196 16:40</span>
-      <span class="log-dtr">2:40</span>
-      <div class="log-meta">
-        
-        <span class="log-date">—</span>
-      </div>
-    </div><div class="log-row" onclick="openEditLog(&#39;i1006&#39;,&#39;l100085&#39;)">
-      <span class="log-val">183 14:45</span>
-      <span class="log-val">196 17:40</span>
-      <span class="log-dtr">2:55</span>
-      <div class="log-meta">
-        
-        <span class="log-date">—</span>
-      </div>
-    </div><div class="log-row" onclick="openEditLog(&#39;i1006&#39;,&#39;l100086&#39;)">
-      <span class="log-val">183 13:30</span>
-      <span class="log-val">196 16:00</span>
-      <span class="log-dtr">2:30</span>
-      <div class="log-meta">
-        <span class="log-weight">48.16kg</span>
-        <span class="log-date">—</span>
-      </div>
-    </div><div class="log-row" onclick="openEditLog(&#39;i1006&#39;,&#39;l1781067052813&#39;)">
-      <span class="log-val">183 14:30</span>
-      <span class="log-val">196 17:50</span>
-      <span class="log-dtr">3:20</span>
-      <div class="log-meta">
-        <span class="log-weight">48.24kg</span>
-        <span class="log-date">06/10</span>
-      </div>
-    </div><div class="log-row" onclick="openEditLog(&#39;i1006&#39;,&#39;l1781068270624&#39;)">
-      <span class="log-val">183 14:20</span>
-      <span class="log-val">196 17:45</span>
-      <span class="log-dtr">3:25</span>
-      <div class="log-meta">
-        <span class="log-weight">48.22kg</span>
-        <span class="log-date">06/10</span>
-      </div>
-    </div></div>
-    <div class="more-row"><button class="more-btn" onclick="openDetail(&#39;i1006&#39;)">전체 14회 기록 보기</button></div>
-  </div><div class="item-card">
-    <div class="item-head">
-      <div class="item-name-wrap">
-        <span class="item-name">🔴탄자니아<span class="item-input">70kg</span></span>
-        
-      </div>
-      <div class="item-btns">
-        <button class="icon-btn" onclick="openAddLog(&#39;i1010&#39;)" title="배치 추가">＋</button>
-        <button class="icon-btn" onclick="openEditItem(&#39;i1010&#39;)" title="수정">✎</button>
-        <button class="icon-btn" onclick="confirmDeleteItem(&#39;i1010&#39;)" title="삭제">✕</button>
-      </div>
-    </div>
-    <div class="log-table"><div class="log-thead">
-    <span>1차크랙</span><span>배출</span><span>DTR</span><span style="text-align:right">무게/날짜</span>
-  </div><div class="log-row" onclick="openEditLog(&#39;i1010&#39;,&#39;l100117&#39;)">
-      <span class="log-val">185 15:55</span>
-      <span class="log-val">189 18:45</span>
-      <span class="log-dtr">2:50</span>
-      <div class="log-meta">
-        <span class="log-weight">57.90kg</span>
-        <span class="log-date">—</span>
-      </div>
-    </div><div class="log-row" onclick="openEditLog(&#39;i1010&#39;,&#39;l100118&#39;)">
-      <span class="log-val">185 16:25</span>
-      <span class="log-val">189.5 19:15</span>
-      <span class="log-dtr">2:50</span>
-      <div class="log-meta">
-        <span class="log-weight">58.00kg</span>
-        <span class="log-date">—</span>
-      </div>
-    </div><div class="log-row" onclick="openEditLog(&#39;i1010&#39;,&#39;l100119&#39;)">
-      <span class="log-val">185 17:15</span>
-      <span class="log-val">189 20:05</span>
-      <span class="log-dtr">2:50</span>
-      <div class="log-meta">
-        <span class="log-weight">58.16kg</span>
-        <span class="log-date">—</span>
-      </div>
-    </div></div>
-    
-  </div><div class="item-card">
-    <div class="item-head">
-      <div class="item-name-wrap">
-        <span class="item-name">🔴과테말라<span class="item-input">70kg</span></span>
-        
-      </div>
-      <div class="item-btns">
-        <button class="icon-btn" onclick="openAddLog(&#39;i1003&#39;)" title="배치 추가">＋</button>
-        <button class="icon-btn" onclick="openEditItem(&#39;i1003&#39;)" title="수정">✎</button>
-        <button class="icon-btn" onclick="confirmDeleteItem(&#39;i1003&#39;)" title="삭제">✕</button>
-      </div>
-    </div>
-    <div class="log-table"><div class="log-thead">
-    <span>1차크랙</span><span>배출</span><span>DTR</span><span style="text-align:right">무게/날짜</span>
-  </div><div class="log-row" onclick="openEditLog(&#39;i1003&#39;,&#39;l100032&#39;)">
-      <span class="log-val">184 17:15</span>
-      <span class="log-val">189.5 19:05</span>
-      <span class="log-dtr">1:50</span>
-      <div class="log-meta">
-        <span class="log-weight">58.92kg</span>
-        <span class="log-date">—</span>
-      </div>
-    </div><div class="log-row" onclick="openEditLog(&#39;i1003&#39;,&#39;l100033&#39;)">
-      <span class="log-val">184 16:50</span>
-      <span class="log-val">189.5 18:40</span>
-      <span class="log-dtr">1:50</span>
-      <div class="log-meta">
-        <span class="log-weight">59.00kg</span>
-        <span class="log-date">—</span>
-      </div>
-    </div><div class="log-row" onclick="openEditLog(&#39;i1003&#39;,&#39;l100034&#39;)">
-      <span class="log-val">184 16:35</span>
-      <span class="log-val">189.5 18:25</span>
-      <span class="log-dtr">1:50</span>
-      <div class="log-meta">
-        <span class="log-weight">58.90kg</span>
-        <span class="log-date">—</span>
-      </div>
-    </div><div class="log-row" onclick="openEditLog(&#39;i1003&#39;,&#39;l100035&#39;)">
-      <span class="log-val">184 16:25</span>
-      <span class="log-val">189.5 18:15</span>
-      <span class="log-dtr">1:50</span>
-      <div class="log-meta">
-        
-        <span class="log-date">—</span>
-      </div>
-    </div><div class="log-row" onclick="openEditLog(&#39;i1003&#39;,&#39;l100036&#39;)">
-      <span class="log-val">184 16:30</span>
-      <span class="log-val">189.5 18:20</span>
-      <span class="log-dtr">1:50</span>
-      <div class="log-meta">
-        <span class="log-weight">58.98kg</span>
-        <span class="log-date">—</span>
-      </div>
-    </div><div class="log-row" onclick="openEditLog(&#39;i1003&#39;,&#39;l100037&#39;)">
-      <span class="log-val">184 16:35</span>
-      <span class="log-val">189.5 18:25</span>
-      <span class="log-dtr">1:50</span>
-      <div class="log-meta">
-        <span class="log-weight">59.06kg</span>
-        <span class="log-date">—</span>
-      </div>
-    </div><div class="log-row" onclick="openEditLog(&#39;i1003&#39;,&#39;l100038&#39;)">
-      <span class="log-val">184 17:10</span>
-      <span class="log-val">189.5 19:00</span>
-      <span class="log-dtr">1:50</span>
-      <div class="log-meta">
-        <span class="log-weight">58.86kg</span>
-        <span class="log-date">—</span>
-      </div>
-    </div><div class="log-row" onclick="openEditLog(&#39;i1003&#39;,&#39;l100039&#39;)">
-      <span class="log-val">184 17:15</span>
-      <span class="log-val">189.5 19:05</span>
-      <span class="log-dtr">1:50</span>
-      <div class="log-meta">
-        <span class="log-weight">58.90kg</span>
-        <span class="log-date">—</span>
-      </div>
-    </div><div class="log-row" onclick="openEditLog(&#39;i1003&#39;,&#39;l100040&#39;)">
-      <span class="log-val">184 16:55</span>
-      <span class="log-val">190 18:45</span>
-      <span class="log-dtr">1:50</span>
-      <div class="log-meta">
-        <span class="log-weight">58.72kg</span>
-        <span class="log-date">—</span>
-      </div>
-    </div><div class="log-row" onclick="openEditLog(&#39;i1003&#39;,&#39;l100041&#39;)">
-      <span class="log-val">181 17:15</span>
-      <span class="log-val">188 19:00</span>
-      <span class="log-dtr">1:45</span>
-      <div class="log-meta">
-        <span class="log-weight">59.30kg</span>
-        <span class="log-date">—</span>
-      </div>
-    </div></div>
-    
-  </div></div><button class="add-item-btn" onclick="openAddItem()">＋ 품목 추가</button></div>
-
-<div class="modal-bg" id="modalBg" onclick="bgClose(event)">
-  <div class="modal">
-    <div class="modal-handle"></div>
-    <div class="modal-head">
-      <span class="modal-title" id="modalTitle"></span>
-      <button class="modal-close" onclick="closeModal()">✕</button>
-    </div>
-    <div class="modal-body" id="modalBody"></div>
-    <div class="modal-footer" id="modalFooter"></div>
   </div>
 </div>
 
+<!-- 붙여넣기 모달 -->
+<div class="overlay" id="pasteModal">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title">주문내역 붙여넣기</div>
+    <div style="font-size:11px;color:var(--t3);margin-bottom:14px;line-height:1.5">PC·모바일 발주 표를 그대로 복사해서 붙여넣으세요. 거래처·품명·수량만 자동 추출되고, 연속된 같은 거래처는 한 건으로 묶여요. 날짜는 모두 오늘로 입력돼요.</div>
+    <div class="field">
+      <label>표 붙여넣기</label>
+      <textarea id="paste-txt" style="height:130px;font-family:var(--mono);font-size:12px;line-height:1.6" placeholder="시노라	시노라 비플랫	5
+	시노라 나이트블룸	5
+카페마찌	마루커피 다크 블렌드	5" oninput="parsePaste()"></textarea>
+    </div>
+    <div id="parse-box" style="display:none;margin-top:6px;padding:11px 13px;background:var(--gbg);border-radius:9px;border:1px solid rgba(31,186,136,.2);max-height:240px;overflow-y:auto">
+      <div style="font-size:11px;font-weight:700;color:var(--green);margin-bottom:8px;font-family:var(--mono)" id="pr-head"></div>
+      <div id="pr-list"></div>
+    </div>
+    <div class="sheet-actions">
+      <button class="btn-cancel" onclick="closePaste()">취소</button>
+      <button class="btn-save" onclick="applyPaste()" id="pr-apply">추가</button>
+    </div>
+  </div>
+</div>
+
+<!-- 거래처 모달 -->
+<div class="overlay" id="clientModal">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title" id="cl-title">거래처 추가</div>
+    <div class="field"><label>거래처명</label><input id="cl-name" placeholder="예: 카페 드림"></div>
+    <div class="field"><label>주요 품목</label><input id="cl-items" placeholder="쉼표로 구분: 브라질 원두, 에티오피아"></div>
+    <div class="field"><label>메모</label><input id="cl-memo" placeholder="예: 매주 화요일 정기주문"></div>
+    <div class="sheet-actions">
+      <button class="btn-cancel" onclick="closeClientModal()">취소</button>
+      <button class="btn-save" onclick="saveClient()">저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- 블렌드 모달 -->
+<div class="overlay" id="blendModal">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title" id="blend-title">블렌드 추가</div>
+    <div class="field"><label>블렌드명</label><input id="bl-name" placeholder="예: 하우스 블렌드 A"></div>
+    <div class="field">
+      <label>거래처 (선택)</label>
+      <input id="bl-client" placeholder="예: 카페 드림" list="bl-cl-list" autocomplete="off">
+      <datalist id="bl-cl-list"></datalist>
+    </div>
+    <div class="field">
+      <label>원두 구성 비율</label>
+      <div class="ratio-rows" id="ratio-rows"></div>
+      <button class="ratio-add" onclick="addRatioRow(&#39;&#39;,&#39;&#39;)">+ 원두 추가</button>
+    </div>
+    <div class="field"><label>메모</label><textarea id="bl-memo" style="height:68px" placeholder="로스팅 포인트, 맛 특징 등"></textarea></div>
+    <div class="sheet-actions">
+      <button class="btn-cancel" onclick="closeBlendModal()">취소</button>
+      <button class="btn-save" onclick="saveBlend()">저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- Firebase SDK -->
 <script type="module">
-import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
-import { getDatabase, ref, onValue, set, remove } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js';
+import { initializeApp }   from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
+import { getFirestore, collection, doc, addDoc, updateDoc, deleteDoc, onSnapshot, query, orderBy, Timestamp }
+  from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
 
-const FB_URL_KEY = 'wondag_fb_url';
-const DEFAULT_FB_URL = 'https://ull-roasting-default-rtdb.firebaseio.com/';
-let DB_URL = localStorage.getItem(FB_URL_KEY) || DEFAULT_FB_URL;
+// ── Firebase 설정 (하드코딩) ──
+var cfg = {
+  apiKey:     "AIzaSyDUEgFTyHa47Rt0NGPE-quBgt64n94By8I",
+  authDomain: "customer-92a60.firebaseapp.com",
+  projectId:  "customer-92a60"
+};
+startApp(cfg);
 
-let db = null;
-let unsubscribe = null;
-let state = { 'CBOB-120': [], 'CBOB-30': [], 'CBOB-5': [] };
-let curMachine = 'CBOB-120';
-let curView = 'machine';
-let dashSub = 'today';
-function todayKST() {
-  return new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
-}
-function nowTimeKST() {
-  return new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(11, 16);
-}
-function fmtAmPm(hhmm) {
-  if (!hhmm || !/^\d{1,2}:\d{2}$/.test(hhmm)) return '';
-  const [h, m] = hhmm.split(':').map(Number);
-  const ap = h < 12 ? '오전' : '오후';
-  let h12 = h % 12; if (h12 === 0) h12 = 12;
-  return `${ap} ${h12}:${String(m).padStart(2, '0')}`;
-}
-let dashDate = todayKST();
-let editingItemId = null;
-let editingLogId = null;
-let detailItemId = null;
+function startApp(cfg) {
+  var app = initializeApp(cfg);
+  var db  = getFirestore(app);
 
-let intakeState = [];
-function monthsAgoKST(n) {
-  const d = new Date(Date.now() + 9 * 3600 * 1000);
-  d.setMonth(d.getMonth() - n);
-  return d.toISOString().slice(0, 10);
-}
-let intakeFrom = monthsAgoKST(2);
-let intakeTo = todayKST();
-let editingIntakeId = null;
+  // STATE
+  var orders=[], clients=[], blends=[];
+  var editOrderId=null, editClientId=null, editBlendId=null, parsedOrder=null;
+  var histSeg='week', currentPage='today';
+  var DAYS=['일','월','화','수','목','금','토'];
+  var AV=[['rgba(31,186,136,.15)','#1fba88'],['rgba(74,143,212,.15)','#4a8fd4'],
+          ['rgba(201,138,32,.15)','#c98a20'],['rgba(192,80,80,.15)','#c05050'],
+          ['rgba(140,100,200,.15)','#8c64c8']];
+  var BC=['#1fba88','#c98a20','#4a8fd4','#c05050','#8c64c8','#9a9990'];
+  function ds(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+  function todayStr(){return ds(new Date())}
+  var lastDay=todayStr();
+  function fd(s){var d=new Date(s+'T00:00:00');return(d.getMonth()+1)+'/'+d.getDate()+'('+DAYS[d.getDay()]+')'}
+  function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+  function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2)}
+  function toast(m){var e=document.getElementById('toast');e.textContent=m;e.classList.add('show');setTimeout(function(){e.classList.remove('show')},2200)}
+  function yday(){var d=new Date();d.setDate(d.getDate()-1);return ds(d)}
 
-function initFirebase(url) {
-  DB_URL = url;
-  localStorage.setItem(FB_URL_KEY, url);
-  try {
-    const app = initializeApp({ databaseURL: url }, 'wondag-' + Date.now());
-    db = getDatabase(app);
-    startSync();
-  } catch(e) {
-    setSyncState('err', '연결 실패');
+  // INIT
+  function updateDateLabel(){
+    var n=new Date();
+    document.getElementById('todayLabel').textContent=
+      n.getFullYear()+'.'+String(n.getMonth()+1).padStart(2,'0')+'.'+String(n.getDate()).padStart(2,'0')+' ('+DAYS[n.getDay()]+')';
   }
-}
-
-function startSync() {
-  if (!db) return;
-  setSyncState('', '연결중...');
-  const dbRef = ref(db, 'profiles');
-  if (unsubscribe) unsubscribe();
-  unsubscribe = onValue(dbRef, snap => {
-    const data = snap.val();
-    if (data) {
-      ['CBOB-120','CBOB-30','CBOB-5'].forEach(m => {
-        state[m] = data[m] ? Object.entries(data[m]).map(([id, v]) => ({ id, ...v })) : [];
-      });
-    } else {
-      state = { 'CBOB-120': [], 'CBOB-30': [], 'CBOB-5': [] };
+  updateDateLabel();
+  // 자정 넘어가면 자동 갱신 (1분마다 체크)
+  setInterval(function(){
+    var t=todayStr();
+    if(t!==lastDay){
+      lastDay=t;
+      updateDateLabel();
+      renderToday();
+      if(currentPage==='history')renderHistory();
+      if(currentPage==='clients')renderClients();
     }
-    render();
-    setSyncState('ok', '동기화됨');
-  }, () => { setSyncState('err', '오류'); });
+  },60000);
 
-  const intakeRef = ref(db, 'intake');
-  onValue(intakeRef, snap => {
-    const data = snap.val();
-    intakeState = data ? Object.entries(data).map(([id, v]) => ({ id, ...v })) : [];
-    render();
+  // FIRESTORE LISTENERS
+  onSnapshot(query(collection(db,'orders'),orderBy('createdAt','desc')),function(snap){
+    orders=snap.docs.map(function(d){return Object.assign({id:d.id},d.data())});
+    renderToday();
+    if(currentPage==='history')renderHistory();
+    if(currentPage==='clients')renderClients();
+  });
+  onSnapshot(query(collection(db,'clients'),orderBy('createdAt','asc')),function(snap){
+    clients=snap.docs.map(function(d){return Object.assign({id:d.id},d.data())});
+    if(currentPage==='clients')renderClients();
+  });
+  onSnapshot(query(collection(db,'blends'),orderBy('createdAt','desc')),function(snap){
+    blends=snap.docs.map(function(d){return Object.assign({id:d.id},d.data())});
+    if(currentPage==='blend')renderBlends();
   });
 
-  const setRef = ref(db, 'settings');
-  onValue(setRef, snap => {
-    const data = snap.val();
-    machineSettings = { 'CBOB-120': {}, 'CBOB-30': {}, 'CBOB-5': {} };
-    if (data) {
-      ['CBOB-120','CBOB-30','CBOB-5'].forEach(m => {
-        if (data[m]) machineSettings[m] = data[m];
-      });
-    }
-    render();
-  });
-}
-
-function setSyncState(s, label) {
-  const dot = document.getElementById('syncDot');
-  dot.className = 'sync-dot' + (s ? ' ' + s : '');
-  document.getElementById('syncLabel').textContent = label;
-}
-
-async function dbSave(machine, item) {
-  if (!db) return;
-  const { id, ...data } = item;
-  await set(ref(db, `profiles/${machine}/${id}`), data);
-}
-async function dbDelete(machine, itemId) {
-  if (!db) return;
-  await remove(ref(db, `profiles/${machine}/${itemId}`));
-}
-
-const SETTINGS_SCHEMA = {
-  'CBOB-120': {
-    설정값: ['DRUM SPEED', 'AIR FLOW'],
-    투입온도: ['DRUM', 'AIR', 'CYCLONE'],
-    '화력 / 예열': ['화력', '예열', '예열시간'],
-  },
-  'CBOB-30': {
-    설정값: ['DRUM SPEED', 'AIR FLOW'],
-    투입온도: ['DRUM', 'AIR'],
-    '화력 / 예열': ['화력', '예열', '예열시간'],
-  },
-  'CBOB-5': {
-    설정값: ['DRUM SPEED', 'AIR FLOW'],
-    투입온도: ['DRUM', 'AIR'],
-    '화력 / 예열': ['화력', '예열', '예열시간'],
-  },
-};
-let machineSettings = { 'CBOB-120': {}, 'CBOB-30': {}, 'CBOB-5': {} };
-let searchQuery = '';
-
-async function dbSaveSettings(machine, vals) {
-  if (!db) return;
-  await set(ref(db, `settings/${machine}`), vals);
-}
-
-function render() {
-  const el = document.getElementById('content');
-  if (!DB_URL) { el.innerHTML = configBanner(); return; }
-
-  if (curView === 'dashboard') { renderDashboard(); return; }
-
-  const allItems = state[curMachine] || [];
-  let html = renderSettings();
-  if (allItems.length > 0) {
-    html += `<div class="search-wrap">
-      <span class="search-icon">🔍</span>
-      <input class="search-input" id="searchInput" placeholder="품목 검색" oninput="onSearch(this.value)" />
-      <button class="search-clear" id="searchClear" onclick="clearSearch()">✕</button>
-    </div>`;
-  }
-  html += `<div id="itemList"></div>`;
-  html += `<button class="add-item-btn" onclick="openAddItem()">＋ 품목 추가</button>`;
-  el.innerHTML = html;
-
-  const si = document.getElementById('searchInput');
-  if (si) {
-    si.value = searchQuery;
-    document.getElementById('searchClear').classList.toggle('show', !!searchQuery);
-  }
-  renderItemList();
-}
-
-function itemRecency(item) {
-  const logs = item.logs ? Object.entries(item.logs) : [];
-  if (!logs.length) return { date: '', lid: '' };
-  let best = { date: '', lid: '' };
-  logs.forEach(([id, l]) => {
-    const d = l.date || '';
-    if (d > best.date || (d === best.date && id > best.lid)) {
-      best = { date: d, lid: id };
-    }
-  });
-  return best;
-}
-
-function renderItemList() {
-  const listEl = document.getElementById('itemList');
-  if (!listEl) return;
-  const allItems = (state[curMachine] || []).slice().sort((a, b) => {
-    const ra = itemRecency(a), rb = itemRecency(b);
-    if (rb.date !== ra.date) return rb.date < ra.date ? -1 : 1;
-    if (rb.lid !== ra.lid) return rb.lid < ra.lid ? -1 : 1;
-    return 0;
-  });
-  const q = searchQuery.trim().toLowerCase();
-  const items = q ? allItems.filter(i => (i.name || '').toLowerCase().includes(q)) : allItems;
-
-  if (!allItems.length) {
-    listEl.innerHTML = '<div class="empty">📋 품목을 추가해주세요</div>';
-  } else if (!items.length) {
-    listEl.innerHTML = `<div class="empty">"${searchQuery}" 검색 결과가 없습니다</div>`;
-  } else {
-    listEl.innerHTML = items.map(renderItem).join('');
-  }
-}
-
-window.onSearch = function(v) {
-  searchQuery = v;
-  document.getElementById('searchClear').classList.toggle('show', !!v.trim());
-  renderItemList();
-};
-window.clearSearch = function() {
-  searchQuery = '';
-  const si = document.getElementById('searchInput');
-  if (si) si.value = '';
-  document.getElementById('searchClear').classList.remove('show');
-  renderItemList();
-};
-
-function fbKey(s) {
-  return s.replace(/[.#$/\[\]\s]/g, '_');
-}
-
-function renderSettings() {
-  const schema = SETTINGS_SCHEMA[curMachine];
-  const vals = machineSettings[curMachine] || {};
-  const groups = Object.entries(schema).map(([group, keys]) => {
-    const gkey = fbKey(group);
-    const valHtml = keys.map(k => {
-      const v = (vals[gkey] && vals[gkey][fbKey(k)]) ? vals[gkey][fbKey(k)] : '—';
-      return `<div class="settings-val"><span class="k">${k}</span><span class="v">${v}</span></div>`;
-    }).join('');
-    return `<div class="settings-group">
-      <div class="settings-group-label">${group}</div>
-      <div class="settings-vals">${valHtml}</div>
-    </div>`;
-  }).join('');
-
-  return `<div class="settings-card">
-    <div class="settings-head">
-      <span class="settings-title">⚙ 세팅값</span>
-      <button class="icon-btn" onclick="openEditSettings()" title="세팅 수정" style="color:var(--accent2)">✎</button>
-    </div>
-    <div class="settings-body">${groups}</div>
-  </div>`;
-}
-
-function configBanner() {
-  return `<div class="config-banner">
-    <h3>🔧 Firebase 연결 필요</h3>
-    <p>Firebase Realtime Database URL을 입력하면 팀 전체가 실시간으로 데이터를 공유할 수 있습니다.</p>
-    <div class="config-input-wrap">
-      <input class="config-input" id="fbUrlInput" placeholder="https://your-app-default-rtdb.firebaseio.com" />
-      <button class="config-btn" onclick="connectFirebase()">연결</button>
-    </div>
-  </div>
-  <div class="empty" style="padding:20px 0;font-size:12px">Firebase URL을 입력한 후 품목을 추가하세요</div>`;
-}
-
-function flagClass(f) {
-  if (f === 'D') return 'flag-d';
-  if (f === 'R') return 'flag-r';
-  if (f === '★') return 'flag-best';
-  if (f === '1') return 'flag-first';
-  return '';
-}
-
-window.openEditSettings = function() {
-  const schema = SETTINGS_SCHEMA[curMachine];
-  const vals = machineSettings[curMachine] || {};
-  document.getElementById('modalTitle').textContent = curMachine + ' · 세팅 수정';
-  const groups = Object.entries(schema).map(([group, keys], gi) => {
-    const gkey = fbKey(group);
-    const inputs = keys.map((k, ki) => {
-      const v = (vals[gkey] && vals[gkey][fbKey(k)]) ? vals[gkey][fbKey(k)] : '';
-      const id = `set-${gi}-${ki}`;
-      return `<div>
-        <label class="form-label" style="margin-bottom:4px">${k}</label>
-        <input class="form-input" id="${id}" value="${v}" autocomplete="off" />
-      </div>`;
-    }).join('');
-    const cols = keys.length >= 3 ? 'form-row3' : 'form-row2';
-    return `<div class="form-group">
-      <label class="form-label" style="color:var(--accent2)">${group}</label>
-      <div class="${cols}">${inputs}</div>
-    </div>`;
-  }).join('');
-  document.getElementById('modalBody').innerHTML = groups;
-  document.getElementById('modalFooter').innerHTML = `
-    <button class="btn-cancel" onclick="closeModal()">취소</button>
-    <button class="btn-save" onclick="saveSettings()">저장</button>`;
-  showModal();
-};
-
-window.saveSettings = async function() {
-  const schema = SETTINGS_SCHEMA[curMachine];
-  const out = {};
-  Object.entries(schema).forEach(([group, keys], gi) => {
-    const gkey = fbKey(group);
-    out[gkey] = {};
-    keys.forEach((k, ki) => {
-      const v = document.getElementById(`set-${gi}-${ki}`).value.trim();
-      if (v) out[gkey][fbKey(k)] = v;
-    });
-  });
-  await dbSaveSettings(curMachine, out);
-  closeModal();
-};
-
-function renderItem(item) {
-  const logs = item.logs ? Object.entries(item.logs).map(([id, v]) => ({ id, ...v })).sort((a, b) => (a.date || '').localeCompare(b.date || '')) : [];
-  const show = logs.slice(-10);
-  const hasMore = logs.length > 10;
-
-  const thead = `<div class="log-thead">
-    <span>1차크랙</span><span>배출</span><span>DTR</span><span style="text-align:right">무게/날짜</span>
-  </div>`;
-
-  const rows = show.map(l => {
-    const fHtml = l.flag ? `<span class="flag ${flagClass(l.flag)}">${l.flag}</span>` : '';
-    const memoUnder = l.memo ? `<div class="memo-row"><span class="memo-icon">✎</span>${l.memo}</div>` : '';
-    return `<div class="log-row" onclick="openEditLog('${item.id}','${l.id}')">
-      <span class="log-val">${l.crack || '—'}</span>
-      <span class="log-val">${l.discharge || '—'}</span>
-      <span class="log-dtr">${l.dtr || '—'}${fHtml}</span>
-      <div class="log-meta">
-        ${l.weight ? `<span class="log-weight">${l.weight}kg</span>` : ''}
-        <span class="log-date">${l.date ? l.date.slice(5).replace('-', '/') : '—'}</span>
-      </div>
-    </div>${memoUnder}`;
-  }).join('');
-
-  const moreHtml = hasMore ? `<div class="more-row"><button class="more-btn" onclick="openDetail('${item.id}')">전체 ${logs.length}회 기록 보기</button></div>` : '';
-
-  const blendHtml = item.blend ? `<div class="item-blend">${item.blend}</div>` : '';
-  const inputHtml = item.input ? `<span class="item-input">${/[a-zA-Z]/.test(item.input) ? item.input : item.input + 'kg'}</span>` : '';
-
-  return `<div class="item-card">
-    <div class="item-head">
-      <div class="item-name-wrap">
-        <span class="item-name">${item.name}${inputHtml}</span>
-        ${blendHtml}
-      </div>
-      <div class="item-btns">
-        <button class="icon-btn" onclick="openAddLog('${item.id}')" title="배치 추가">＋</button>
-        <button class="icon-btn" onclick="openEditItem('${item.id}')" title="수정">✎</button>
-        <button class="icon-btn" onclick="confirmDeleteItem('${item.id}')" title="삭제">✕</button>
-      </div>
-    </div>
-    <div class="log-table">${thead}${rows}</div>
-    ${moreHtml}
-  </div>`;
-}
-
-window.openAddItem = function() {
-  editingItemId = null;
-  document.getElementById('modalTitle').textContent = '품목 추가';
-  document.getElementById('modalBody').innerHTML = `
-    <div class="form-group">
-      <label class="form-label">품목명</label>
-      <input class="form-input" id="fi-name" placeholder="예: 🔴 다크블렌드" autocomplete="off" />
-    </div>
-    <div class="form-group">
-      <label class="form-label">블렌드 성분 (선택)</label>
-      <input class="form-input" id="fi-blend" placeholder="예: 브라질 60% 에티오피아 20% 콜롬비아 10%" autocomplete="off" />
-    </div>
-    <div class="form-group">
-      <label class="form-label">블렌드 구성비율 (산지 + %, 선택)</label>
-      <div id="bc-list"></div>
-      <button type="button" class="bc-add" onclick="bcAddRow()">＋ 산지 추가</button>
-      <div class="bc-sum" id="bc-sum"></div>
-    </div>
-    <div class="form-group">
-      <label class="form-label">생두투입량 (kg, 선택)</label>
-      <input class="form-input" id="fi-input" type="text" placeholder="예: 60, 1kg, 500g, 250g" autocomplete="off" />
-    </div>`;
-  document.getElementById('modalFooter').innerHTML = `
-    <button class="btn-cancel" onclick="closeModal()">취소</button>
-    <button class="btn-save" onclick="saveItem()">저장</button>`;
-  bcRender([]);
-  showModal();
-  setTimeout(() => document.getElementById('fi-name').focus(), 200);
-};
-
-window.openEditItem = function(id) {
-  editingItemId = id;
-  const item = findItem(id);
-  document.getElementById('modalTitle').textContent = '품목 수정';
-  document.getElementById('modalBody').innerHTML = `
-    <div class="form-group">
-      <label class="form-label">품목명</label>
-      <input class="form-input" id="fi-name" value="${item.name}" autocomplete="off" />
-    </div>
-    <div class="form-group">
-      <label class="form-label">블렌드 성분 (선택)</label>
-      <input class="form-input" id="fi-blend" value="${item.blend || ''}" placeholder="예: 브라질 60% 에티오피아 20% 콜롬비아 10%" autocomplete="off" />
-    </div>
-    <div class="form-group">
-      <label class="form-label">블렌드 구성비율 (산지 + %, 선택)</label>
-      <div id="bc-list"></div>
-      <button type="button" class="bc-add" onclick="bcAddRow()">＋ 산지 추가</button>
-      <div class="bc-sum" id="bc-sum"></div>
-    </div>
-    <div class="form-group">
-      <label class="form-label">생두투입량 (kg, 선택)</label>
-      <input class="form-input" id="fi-input" type="text" value="${item.input || ''}" placeholder="예: 60, 1kg, 500g, 250g" autocomplete="off" />
-    </div>`;
-  document.getElementById('modalFooter').innerHTML = `
-    <button class="btn-cancel" onclick="closeModal()">취소</button>
-    <button class="btn-save" onclick="saveItem()">저장</button>`;
-  bcRender(Array.isArray(item.blendComp) ? item.blendComp : []);
-  showModal();
-};
-
-window.saveItem = async function() {
-  const name = document.getElementById('fi-name').value.trim();
-  const blend = document.getElementById('fi-blend').value.trim();
-  const input = document.getElementById('fi-input').value.trim();
-  const blendComp = bcCollect();
-  if (!name) return;
-  if (editingItemId) {
-    const item = findItem(editingItemId);
-    item.name = name;
-    item.blend = blend;
-    item.input = input;
-    item.blendComp = blendComp;
-    await dbSave(curMachine, item);
-  } else {
-    const newItem = { id: 'i' + Date.now(), name, blend, input, blendComp, logs: {} };
-    await dbSave(curMachine, newItem);
-  }
-  closeModal();
-};
-
-const ORIGIN_COLORS = ['#BA7517','#639922','#378ADD','#993C1D','#534AB7','#1D9E75','#D4537E','#854F0B','#0F6E56','#A32D2D'];
-function originColor(i) { return ORIGIN_COLORS[i % ORIGIN_COLORS.length]; }
-
-let bcData = [];
-function bcRender(arr) {
-  bcData = (arr && arr.length) ? arr.map(x => ({ origin: x.origin || '', pct: x.pct != null ? x.pct : '' })) : [];
-  bcPaint();
-}
-function bcPaint() {
-  const list = document.getElementById('bc-list');
-  if (!list) return;
-  list.innerHTML = bcData.map((c, i) => `
-    <div class="bc-row">
-      <input class="form-input" placeholder="산지 (예: 브라질)" value="${c.origin}" oninput="bcSet(${i},'origin',this.value)" autocomplete="off" />
-      <input class="form-input" type="number" placeholder="%" value="${c.pct}" oninput="bcSet(${i},'pct',this.value)" />
-      <button type="button" class="bc-del" onclick="bcRemove(${i})">✕</button>
-    </div>`).join('');
-  bcSum();
-}
-window.bcAddRow = function() { bcData.push({ origin: '', pct: '' }); bcPaint(); };
-window.bcRemove = function(i) { bcData.splice(i, 1); bcPaint(); };
-window.bcSet = function(i, k, v) { if (bcData[i]) bcData[i][k] = v; bcSum(); };
-function bcSum() {
-  const el = document.getElementById('bc-sum');
-  if (!el) return;
-  const rows = bcData.filter(c => c.origin && c.pct !== '' && c.pct != null);
-  if (!rows.length) { el.textContent = ''; el.className = 'bc-sum'; return; }
-  const total = rows.reduce((s, c) => s + (parseFloat(c.pct) || 0), 0);
-  const barEl = rows.map((c, i) => `<div class="bc-seg" style="width:${Math.max(0, parseFloat(c.pct) || 0)}%;background:${originColor(i)}">${c.origin} ${c.pct}</div>`).join('');
-  el.innerHTML = `합계 ${Math.round(total * 10) / 10}%${total === 100 ? ' ✓' : ' (100%가 되도록 조정하세요)'}<div class="bc-bar">${barEl}</div>`;
-  el.className = 'bc-sum ' + (total === 100 ? 'ok' : 'bad');
-}
-function bcCollect() {
-  return bcData
-    .map(c => ({ origin: (c.origin || '').trim(), pct: parseFloat(c.pct) }))
-    .filter(c => c.origin && !isNaN(c.pct) && c.pct > 0);
-}
-
-window.confirmDeleteItem = function(id) {
-  const item = findItem(id);
-  document.getElementById('modalTitle').textContent = '품목 삭제';
-  document.getElementById('modalBody').innerHTML = `<p style="font-size:14px;color:var(--text2);line-height:1.7">"${item.name}" 품목과 모든 배치 기록을 삭제합니다. 복구할 수 없습니다.</p>`;
-  document.getElementById('modalFooter').innerHTML = `
-    <button class="btn-cancel" onclick="closeModal()">취소</button>
-    <button class="btn-delete" onclick="doDeleteItem('${id}')">삭제</button>`;
-  showModal();
-};
-
-window.doDeleteItem = async function(id) {
-  await dbDelete(curMachine, id);
-  closeModal();
-};
-
-function logFormHtml(l = {}) {
-  const crack = l.crack || '';
-  const crackTemp = crack.split(' ')[0] || '';
-  const crackTime = crack.split(' ')[1] || '';
-  const dis = l.discharge || '';
-  const disTemp = dis.split(' ')[0] || '';
-  const disTime = dis.split(' ')[1] || '';
-  return `
-    <div class="form-group">
-      <label class="form-label">날짜</label>
-      <input type="date" class="form-input" id="fl-date" value="${l.date || todayKST()}" />
-    </div>
-    <div class="form-group">
-      <label class="form-label">1차 크랙</label>
-      <div class="form-row2">
-        <input class="form-input" id="fl-ct" type="number" placeholder="온도 182" value="${crackTemp}" />
-        <input class="form-input" id="fl-ctime" placeholder="시간 16:55" value="${crackTime}" />
-      </div>
-    </div>
-    <div class="form-group">
-      <label class="form-label">배출</label>
-      <div class="form-row2">
-        <input class="form-input" id="fl-dt" type="number" placeholder="온도 197" value="${disTemp}" />
-        <input class="form-input" id="fl-dtime" placeholder="시간 20:10" value="${disTime}" />
-      </div>
-    </div>
-    <div class="form-group">
-      <div class="form-row3">
-        <div>
-          <label class="form-label">DTR</label>
-          <input class="form-input" id="fl-dtr" placeholder="3:15" value="${l.dtr || ''}" />
-        </div>
-        <div>
-          <label class="form-label">무게 (kg)</label>
-          <input class="form-input" id="fl-weight" type="number" step="0.01" placeholder="57.84" value="${l.weight || ''}" />
-        </div>
-        <div>
-          <label class="form-label">플래그</label>
-          <select class="form-select" id="fl-flag">
-            <option value="" ${!l.flag ? 'selected' : ''}>없음</option>
-            <option value="1" ${l.flag === '1' ? 'selected' : ''}>1</option>
-            <option value="D" ${l.flag === 'D' ? 'selected' : ''}>D</option>
-            <option value="R" ${l.flag === 'R' ? 'selected' : ''}>R</option>
-            <option value="★" ${l.flag === '★' ? 'selected' : ''}>★</option>
-          </select>
-        </div>
-      </div>
-    </div>
-    <div class="form-group">
-      <label class="form-label">메모 (설정변경·블렌딩 비율 등)</label>
-      <textarea class="form-textarea" id="fl-memo" placeholder="예: 배기 1300 화력최대">${l.memo || ''}</textarea>
-    </div>`;
-}
-
-function getLogFormData() {
-  const ct = document.getElementById('fl-ct').value.trim();
-  const ctime = document.getElementById('fl-ctime').value.trim();
-  const dt = document.getElementById('fl-dt').value.trim();
-  const dtime = document.getElementById('fl-dtime').value.trim();
-  return {
-    date: document.getElementById('fl-date').value,
-    crack: [ct, ctime].filter(Boolean).join(' '),
-    discharge: [dt, dtime].filter(Boolean).join(' '),
-    dtr: document.getElementById('fl-dtr').value.trim(),
-    weight: document.getElementById('fl-weight').value.trim(),
-    flag: document.getElementById('fl-flag').value,
-    memo: document.getElementById('fl-memo').value.trim(),
+  // PAGE NAV
+  window.showPage=function(name,btn){
+    var ps=document.querySelectorAll('.page');for(var i=0;i<ps.length;i++)ps[i].classList.remove('active');
+    var ts=document.querySelectorAll('.tab-btn');for(var i=0;i<ts.length;i++)ts[i].classList.remove('active');
+    document.getElementById('page-'+name).classList.add('active');
+    btn.classList.add('active');currentPage=name;
+    if(name==='history')renderHistory();
+    if(name==='clients')renderClients();
+    if(name==='blend')renderBlends();
   };
-}
-
-function refPanelHtml(itemId) {
-  const item = findItem(itemId);
-  if (!item || !item.logs) return '';
-  const logs = Object.entries(item.logs).map(([id, v]) => ({ id, ...v }))
-    .sort((a, b) => (a.date || '').localeCompare(b.date || ''));
-  const recent = logs.slice(-3).reverse();
-  if (!recent.length) return '';
-  const rows = recent.map(l => {
-    const w = l.weight ? `<span class="rw">${l.weight}kg</span>` : '';
-    const d = l.date ? `<span class="rdt">${l.date.slice(5).replace('-', '/')}</span>` : '';
-    const payload = encodeURIComponent(JSON.stringify({
-      crack: l.crack || '', discharge: l.discharge || '', dtr: l.dtr || '', weight: l.weight || ''
-    }));
-    return `<div class="ref-row" onclick="fillFromRef('${payload}')">
-      <span class="rc">${l.crack || '—'} / ${l.discharge || '—'}</span>
-      <span class="rd">${l.dtr || '—'}</span>
-      ${w}${d}
-    </div>`;
-  }).join('');
-  return `<div class="ref-panel">
-    <div class="ref-title"><span>↺ 최근 기록 3개</span></div>
-    <div class="ref-list">${rows}</div>
-    <div class="ref-hint">탭하면 값이 입력란에 채워집니다</div>
-  </div>`;
-}
-
-window.fillFromRef = function(payload) {
-  let d;
-  try { d = JSON.parse(decodeURIComponent(payload)); } catch(e) { return; }
-  const crackParts = (d.crack || '').split(' ');
-  const disParts = (d.discharge || '').split(' ');
-  const set = (id, val) => { const el = document.getElementById(id); if (el) el.value = val || ''; };
-  set('fl-ct', crackParts[0] || '');
-  set('fl-ctime', crackParts[1] || '');
-  set('fl-dt', disParts[0] || '');
-  set('fl-dtime', disParts[1] || '');
-  set('fl-dtr', d.dtr || '');
-  set('fl-weight', d.weight || '');
-};
-
-window.openAddLog = function(itemId) {
-  editingLogId = null;
-  editingItemId = itemId;
-  document.getElementById('modalTitle').textContent = '배치 기록 추가';
-  document.getElementById('modalBody').innerHTML = refPanelHtml(itemId) + logFormHtml();
-  document.getElementById('modalFooter').innerHTML = `
-    <button class="btn-cancel" onclick="closeModal()">취소</button>
-    <button class="btn-save" onclick="saveLog()">저장</button>`;
-  showModal();
-};
-
-window.openEditLog = function(itemId, logId) {
-  const item = findItem(itemId);
-  const logs = item.logs || {};
-  const log = logs[logId] || {};
-  editingItemId = itemId;
-  editingLogId = logId;
-  document.getElementById('modalTitle').textContent = '배치 수정';
-  document.getElementById('modalBody').innerHTML = logFormHtml(log);
-  document.getElementById('modalFooter').innerHTML = `
-    <button class="btn-delete" onclick="doDeleteLog()">삭제</button>
-    <button class="btn-save" onclick="saveLog()">저장</button>`;
-  showModal();
-};
-
-window.saveLog = async function() {
-  const data = getLogFormData();
-  if (editingLogId) {
-    const existing = (findItem(editingItemId)?.logs || {})[editingLogId] || {};
-    if (existing.time) data.time = existing.time;
-    await set(ref(db, `profiles/${curMachine}/${editingItemId}/logs/${editingLogId}`), data);
-  } else {
-    data.time = nowTimeKST();
-    const logId = 'l' + Date.now();
-    await set(ref(db, `profiles/${curMachine}/${editingItemId}/logs/${logId}`), data);
-  }
-  closeModal();
-};
-
-window.doDeleteLog = async function() {
-  if (!confirm('이 배치 기록을 삭제할까요?')) return;
-  await remove(ref(db, `profiles/${curMachine}/${editingItemId}/logs/${editingLogId}`));
-  closeModal();
-};
-
-window.openDetail = function(itemId) {
-  detailItemId = itemId;
-  const item = findItem(itemId);
-  const logs = item.logs ? Object.entries(item.logs).map(([id, v]) => ({ id, ...v })).sort((a, b) => (b.date || '').localeCompare(a.date || '')) : [];
-  const rows = logs.map(l => {
-    const fHtml = l.flag ? `<span class="flag ${flagClass(l.flag)}" style="margin-left:0">${l.flag}</span>` : '';
-    return `<div class="detail-item">
-      <div class="detail-item-head">
-        <span class="detail-date">${l.date || '—'} ${fHtml}</span>
-        <div class="detail-btns">
-          <button class="detail-edit-btn" onclick="openEditLog('${itemId}','${l.id}')">수정</button>
-        </div>
-      </div>
-      <div class="detail-vals">
-        <span class="detail-val">1크 <b>${l.crack || '—'}</b></span>
-        <span class="detail-val">배출 <b>${l.discharge || '—'}</b></span>
-        <span class="detail-val">DTR <b>${l.dtr || '—'}</b></span>
-        ${l.weight ? `<span class="detail-val">무게 <b>${l.weight}kg</b></span>` : ''}
-      </div>
-      ${l.memo ? `<div class="detail-memo">✎ ${l.memo}</div>` : ''}
-    </div>`;
-  }).join('') || '<div class="empty">기록 없음</div>';
-
-  document.getElementById('modalTitle').textContent = item.name + ' · 전체 이력';
-  document.getElementById('modalBody').innerHTML = rows;
-  document.getElementById('modalFooter').innerHTML = `
-    <button class="btn-cancel" style="flex:1" onclick="closeModal()">닫기</button>
-    <button class="btn-save" onclick="openAddLog('${itemId}')">+ 추가</button>`;
-  showModal();
-};
-
-function findItem(id) {
-  for (const m of ['CBOB-120','CBOB-30','CBOB-5']) {
-    const f = (state[m] || []).find(i => i.id === id);
-    if (f) return f;
-  }
-}
-
-function parseInputKg(raw) {
-  if (!raw) return 0;
-  const s = String(raw).trim();
-  const m = s.match(/([\d.]+)\s*(kg|g)?/i);
-  if (!m) return 0;
-  let v = parseFloat(m[1]);
-  if (isNaN(v)) return 0;
-  const unit = (m[2] || 'kg').toLowerCase();
-  return unit === 'g' ? v / 1000 : v;
-}
-
-function allItemsFlat() {
-  const out = [];
-  ['CBOB-120','CBOB-30','CBOB-5'].forEach(m => {
-    (state[m] || []).forEach(it => out.push({ machine: m, item: it }));
-  });
-  return out;
-}
-
-function batchesByDate(targetDate) {
-  const result = [];
-  allItemsFlat().forEach(({ machine, item }) => {
-    const logs = item.logs ? Object.entries(item.logs).map(([id, v]) => ({ id, ...v })) : [];
-    logs.forEach(l => {
-      if (l.date === targetDate) result.push({ machine, item, log: l, id: l.id });
-    });
-  });
-  return result;
-}
-
-function sortBatches(list, ascending) {
-  return list.slice().sort((a, b) => {
-    const ta = a.log.time || '', tb = b.log.time || '';
-    if (ta !== tb) {
-      if (!ta) return ascending ? -1 : 1;
-      if (!tb) return ascending ? 1 : -1;
-      return ascending ? (ta < tb ? -1 : 1) : (tb < ta ? -1 : 1);
-    }
-    return ascending ? (a.id < b.id ? -1 : 1) : (b.id < a.id ? -1 : 1);
-  });
-}
-
-function renderDashboard() {
-  const el = document.getElementById('content');
-  const subTabs = `<div class="dash-sub">
-    <div class="dsub ${dashSub==='today'?'on':''}" onclick="setDashSub('today')">현황</div>
-    <div class="dsub ${dashSub==='date'?'on':''}" onclick="setDashSub('date')">날짜조회</div>
-    <div class="dsub ${dashSub==='intake'?'on':''}" onclick="setDashSub('intake')">입고</div>
-    <div class="dsub ${dashSub==='origin'?'on':''}" onclick="setDashSub('origin')">산지별</div>
-    <div class="dsub ${dashSub==='blend'?'on':''}" onclick="setDashSub('blend')">블렌드</div>
-  </div>`;
-  let body = '';
-  if (dashSub === 'today') body = dashToday();
-  else if (dashSub === 'date') body = dashDateView();
-  else if (dashSub === 'intake') body = dashIntake();
-  else if (dashSub === 'origin') body = dashOrigin();
-  else if (dashSub === 'blend') body = dashBlend();
-  el.innerHTML = subTabs + body;
-}
-
-window.setDashSub = function(s) { dashSub = s; renderDashboard(); };
-
-function assignAmPmNumbers(list) {
-  const withTime = list.filter(b => b.log.time && /^\d{1,2}:\d{2}$/.test(b.log.time));
-  const amSorted = withTime.filter(b => Number(b.log.time.split(':')[0]) < 12)
-    .sort((a, b) => a.log.time < b.log.time ? -1 : 1);
-  const pmSorted = withTime.filter(b => Number(b.log.time.split(':')[0]) >= 12)
-    .sort((a, b) => a.log.time < b.log.time ? -1 : 1);
-  const labels = {};
-  amSorted.forEach((b, i) => { labels[b.id] = { ap: '오전', n: i + 1 }; });
-  pmSorted.forEach((b, i) => { labels[b.id] = { ap: '오후', n: i + 1 }; });
-  return labels;
-}
-
-function dashBatchCards(list, labels) {
-  if (!list.length) return '<div class="empty">해당 날짜에 기록된 로스팅이 없습니다</div>';
-  return list.map(({ machine, item, log, id }) => {
-    const tm = log.time ? `<span class="d-ctime">${fmtAmPm(log.time)}</span>` : '';
-    const inpRaw = item.input ? (/[a-zA-Z]/.test(item.input) ? item.input : item.input + 'kg') : '';
-    const hasW = (log.weight !== undefined && log.weight !== null && String(log.weight).trim() !== '');
-    const parts = [];
-    if (inpRaw) parts.push(`투입 ${inpRaw}`);
-    if (hasW) {
-      parts.push(`<span class="d-out">배출 ${log.weight}kg</span>`);
-      const inKg = parseInputKg(item.input);
-      const outKg = parseInputKg(log.weight);
-      if (inKg > 0 && outKg > 0) {
-        const pct = (inKg - outKg) / inKg * 100;
-        parts.push(`<span class="d-loss">감량률 ${Math.round(pct * 10) / 10}%</span>`);
-      }
-    }
-    const line = parts.length ? `<div class="d-cline">${parts.join(' · ')}</div>` : '';
-    const lb = labels && labels[id];
-    const badge = lb ? `<div class="d-numbadge"><span class="d-nap">${lb.ap}</span><span class="d-nn">${lb.n}</span></div>` : '';
-    return `<div class="d-card${badge ? ' d-card-b' : ''}">
-      ${badge}
-      <div class="d-cbody">
-        <div class="d-crow"><span class="d-cname">${item.name}<span class="d-mtag">${machine}</span></span>${tm}</div>
-        ${line}
-      </div>
-    </div>`;
-  }).join('');
-}
-
-function dashSummaryHead(list) {
-  const batchCount = list.length;
-  let totalKg = 0;
-  list.forEach(r => { totalKg += parseInputKg(r.item.input); });
-  return `<div class="d-mcards">
-    <div class="d-mc"><div class="d-mc-l">완료 배치</div><div class="d-mc-v">${batchCount}건</div></div>
-    <div class="d-mc"><div class="d-mc-l">생두 투입량</div><div class="d-mc-v">${Math.round(totalKg * 10) / 10}kg</div></div>
-  </div>`;
-}
-
-function dashToday() {
-  const today = todayKST();
-  const list = sortBatches(batchesByDate(today), false);
-  const labels = assignAmPmNumbers(list);
-  const head = dashSummaryHead(list);
-  const dlabel = `<div style="font-size:11px;color:var(--text3);font-family:var(--mono);margin-bottom:8px">${today} 오늘</div>`;
-  return head + dlabel + dashBatchCards(list, labels);
-}
-
-function dashDateView() {
-  const list = sortBatches(batchesByDate(dashDate), true);
-  const bar = `<div class="d-date-bar">
-    <i class="ti ti-calendar" style="color:var(--text3)"></i>
-    <input type="date" id="dashDateInput" value="${dashDate}" onchange="setDashDate(this.value)" />
-  </div>`;
-  const head = dashSummaryHead(list);
-  return bar + head + dashBatchCards(list);
-}
-
-window.setDashDate = function(v) { dashDate = v; renderDashboard(); };
-
-function fmtWon(n) { return '₩' + Math.round(n || 0).toLocaleString('ko-KR'); }
-function fmtMd(dateStr) {
-  if (!dateStr) return '—';
-  const p = dateStr.split('-');
-  return p.length === 3 ? `${p[1]}/${p[2]}` : dateStr;
-}
-
-function intakeRowHtml(r) {
-  const q = parseFloat(r.qty) || 0;
-  const u = parseFloat(r.unitPrice) || 0;
-  const pending = !r.inDate;
-  const dateCell = pending
-    ? `<span class="i-pend">미입고</span><div class="i-d2">주문 ${fmtMd(r.orderDate)}</div>`
-    : `<div class="i-d1">${fmtMd(r.inDate)}</div><div class="i-d2">주문 ${fmtMd(r.orderDate)}</div>`;
-  return `<div class="i-row${pending ? ' i-row-pending' : ''}" onclick="openEditIntake('${r.id}')">
-    <div>${dateCell}</div>
-    <div><div class="i-nm">${r.item || '—'}</div>${r.supplier ? `<div class="i-sup">${r.supplier}</div>` : ''}</div>
-    <div class="i-qty">${q ? q + 'kg' : '—'}</div>
-    <div class="i-unit">${u ? u.toLocaleString('ko-KR') : '—'}</div>
-    <div class="i-tot">${fmtWon(q * u)}</div>
-  </div>`;
-}
-
-function dashIntake() {
-  const from = intakeFrom, to = intakeTo;
-  const pending = intakeState
-    .filter(r => !r.inDate)
-    .sort((a, b) => (b.orderDate || '').localeCompare(a.orderDate || ''));
-  const received = intakeState
-    .filter(r => r.inDate && r.inDate >= from && r.inDate <= to)
-    .sort((a, b) => (b.inDate || '').localeCompare(a.inDate || ''));
-  const list = pending.concat(received);
-  let totalKg = 0, totalWon = 0;
-  list.forEach(r => {
-    const q = parseFloat(r.qty) || 0;
-    const u = parseFloat(r.unitPrice) || 0;
-    totalKg += q; totalWon += q * u;
-  });
-  const bar = `<div class="i-searchbar">
-    <span style="color:var(--text3);font-size:13px">🔍</span>
-    <input type="date" id="intakeFrom" value="${from}" onchange="setIntakeRange('from', this.value)" />
-    <span class="i-tilde">~</span>
-    <input type="date" id="intakeTo" value="${to}" onchange="setIntakeRange('to', this.value)" />
-  </div>`;
-  const cards = `<div class="d-mcards" style="grid-template-columns:1fr 1fr 1fr">
-    <div class="d-mc"><div class="d-mc-l">입고량 (미입고 포함)</div><div class="d-mc-v">${Math.round(totalKg * 10) / 10}<span style="font-size:12px;color:var(--text2)"> kg</span></div></div>
-    <div class="d-mc"><div class="d-mc-l">금액 (미입고 포함)</div><div class="d-mc-v" style="color:var(--accent2)">${fmtWon(totalWon)}</div></div>
-    <div class="d-mc"><div class="d-mc-l">건수</div><div class="d-mc-v">${list.length}<span style="font-size:12px;color:var(--text2)"> 건</span></div></div>
-  </div>`;
-  const pendNote = pending.length ? ` <span style="color:var(--accent)">· 미입고 ${pending.length}건</span>` : '';
-  const head = `<div class="i-listhead">
-    <span class="i-listtitle">입고 이력 <span style="color:var(--text3)">· ${from} ~ ${to}</span>${pendNote}</span>
-    <button class="i-addbtn" onclick="openAddIntake()">＋ 입고 등록</button>
-  </div>`;
-  let table;
-  if (!list.length) {
-    table = '<div class="empty">해당 기간에 입고 이력이 없습니다.</div>';
-  } else {
-    table = `<div class="i-table">
-      <div class="i-thead"><span>입고일</span><span>품목</span><span>수량</span><span>단가/kg</span><span>총액</span></div>
-      ${list.map(intakeRowHtml).join('')}
-    </div>`;
-  }
-  const foot = `<div class="i-foot">미입고(주문 선등록) 건은 기간과 무관하게 상단에 표시 · 입고 완료 건은 최근 2개월 기준</div>`;
-  return bar + cards + head + table + foot;
-}
-
-window.setIntakeRange = function(which, v) {
-  if (which === 'from') intakeFrom = v; else intakeTo = v;
-  renderDashboard();
-};
-
-function intakeFormHtml(r = {}) {
-  return `
-    <div class="form-group">
-      <div class="form-row2">
-        <div>
-          <label class="form-label">주문일</label>
-          <input type="date" class="form-input" id="fin-order" value="${r.orderDate || todayKST()}" />
-        </div>
-        <div>
-          <label class="form-label">입고일 <span style="text-transform:none;color:var(--text3)">· 받으면 입력</span></label>
-          <input type="date" class="form-input" id="fin-in" value="${r.inDate || ''}" />
-        </div>
-      </div>
-    </div>
-    <div class="form-group">
-      <label class="form-label">품목</label>
-      <input class="form-input" id="fin-item" value="${r.item || ''}" placeholder="예: 브라질 세하도" autocomplete="off" />
-    </div>
-    <div class="form-group">
-      <div class="form-row2">
-        <div>
-          <label class="form-label">수량 (kg)</label>
-          <input class="form-input" id="fin-qty" type="number" step="0.1" value="${r.qty ?? ''}" placeholder="60" oninput="recalcIntakeTotal()" />
-        </div>
-        <div>
-          <label class="form-label">1kg 단가 (원)</label>
-          <input class="form-input" id="fin-price" type="number" value="${r.unitPrice ?? ''}" placeholder="9000" oninput="recalcIntakeTotal()" />
-        </div>
-      </div>
-    </div>
-    <div class="form-group">
-      <label class="form-label">공급처</label>
-      <input class="form-input" id="fin-sup" value="${r.supplier || ''}" placeholder="예: 지에스씨" autocomplete="off" />
-    </div>
-    <div class="i-totalbox">
-      <span class="l">총액 (자동계산)</span>
-      <span class="v" id="fin-total">₩0</span>
-    </div>`;
-}
-
-window.recalcIntakeTotal = function() {
-  const q = parseFloat(document.getElementById('fin-qty').value) || 0;
-  const u = parseFloat(document.getElementById('fin-price').value) || 0;
-  document.getElementById('fin-total').textContent = fmtWon(q * u);
-};
-
-window.openAddIntake = function() {
-  editingIntakeId = null;
-  document.getElementById('modalTitle').textContent = '입고 등록';
-  document.getElementById('modalBody').innerHTML = intakeFormHtml();
-  document.getElementById('modalFooter').innerHTML = `
-    <button class="btn-cancel" onclick="closeModal()">취소</button>
-    <button class="btn-save" onclick="saveIntake()">저장</button>`;
-  showModal();
-  recalcIntakeTotal();
-};
-
-window.openEditIntake = function(id) {
-  const r = intakeState.find(x => x.id === id);
-  if (!r) return;
-  editingIntakeId = id;
-  document.getElementById('modalTitle').textContent = '입고 수정';
-  document.getElementById('modalBody').innerHTML = intakeFormHtml(r);
-  document.getElementById('modalFooter').innerHTML = `
-    <button class="btn-delete" onclick="doDeleteIntake()">삭제</button>
-    <button class="btn-save" onclick="saveIntake()">저장</button>`;
-  showModal();
-  recalcIntakeTotal();
-};
-
-window.saveIntake = async function() {
-  if (!db) return;
-  const data = {
-    orderDate: document.getElementById('fin-order').value,
-    inDate: document.getElementById('fin-in').value,
-    item: document.getElementById('fin-item').value.trim(),
-    qty: document.getElementById('fin-qty').value.trim(),
-    unitPrice: document.getElementById('fin-price').value.trim(),
-    supplier: document.getElementById('fin-sup').value.trim(),
+  window.onFab=function(){
+    if(currentPage==='blend')openAddBlend();
+    else if(currentPage==='clients')openAddClient();
+    else openAdd();
   };
-  const id = editingIntakeId || ('in' + Date.now());
-  await set(ref(db, `intake/${id}`), data);
-  closeModal();
-};
 
-window.doDeleteIntake = async function() {
-  if (!editingIntakeId) return;
-  if (!confirm('이 입고 이력을 삭제할까요?')) return;
-  await remove(ref(db, `intake/${editingIntakeId}`));
-  closeModal();
-};
+  // TODAY
+  function renderToday(){
+    var tod=orders.filter(function(o){return o.date===todayStr()});
+    var done=tod.filter(function(o){return o.done}).length;
+    document.getElementById('s-total').textContent=tod.length;
+    document.getElementById('s-done').textContent=done;
+    document.getElementById('s-remain').textContent=(tod.length-done);
+    var sq=(document.getElementById('todaySearch')?document.getElementById('todaySearch').value.toLowerCase():'');
+    if(sq)tod=tod.filter(function(o){return o.company.toLowerCase().indexOf(sq)>=0||(o.lines||[]).join(' ').toLowerCase().indexOf(sq)>=0});
+    var list=document.getElementById('order-list');
+    if(!tod.length){list.innerHTML='<div class="empty"><div class="empty-ic">📭</div><div class="empty-txt">'+(sq?'검색 결과가 없어요':'오늘 주문이 없어요')+'</div></div>';return}
+    var sorted=tod.filter(function(o){return!o.done}).concat(tod.filter(function(o){return o.done}));
+    list.innerHTML=sorted.map(function(o){
+      var lt=(o.lines||[]).join(' · ');
+      return '<div class="order-card'+(o.done?' done':'')+'" onclick="openEdit(\''+o.id+'\')">'
+        +'<div class="cb'+(o.done?' on':'')+'" onclick="event.stopPropagation();toggleDone(\''+o.id+'\','+o.done+')">'+(o.done?'✓':'')+'</div>'
+        +'<div class="oc-body">'
+          +'<div class="oc-row"><span class="oc-co">'+esc(o.company)+'</span><span class="oc-lines">'+esc(lt)+'</span></div>'
+          +(o.memo?'<div class="oc-memo">'+esc(o.memo)+'</div>':'')
+        +'</div>'
+        +'<button class="del-btn" onclick="event.stopPropagation();delOrder(\''+o.id+'\')">✕</button>'
+      +'</div>';
+    }).join('');
+  }
+  window.renderToday=renderToday;
+  window.toggleDone=function(id,cur){updateDoc(doc(db,'orders',id),{done:!cur}).catch(function(e){toast('ERR: '+e.message)})};
+  window.delOrder=function(id){if(!confirm('삭제할까요?'))return;deleteDoc(doc(db,'orders',id)).catch(function(e){toast('ERR: '+e.message)})};
 
-function originUsage(period) {
-  const now = new Date(todayKST() + 'T00:00:00');
-  let from = null;
-  if (period === 'week') { from = new Date(now); from.setDate(now.getDate() - 7); }
-  else if (period === 'month') { from = new Date(now); from.setMonth(now.getMonth() - 1); }
-  const usage = {};
-  allItemsFlat().forEach(({ item }) => {
-    const logs = item.logs ? Object.values(item.logs) : [];
-    const kgEach = parseInputKg(item.input);
-    if (!kgEach) return;
-    logs.forEach(l => {
-      if (!l.date) return;
-      if (from) { const d = new Date(l.date + 'T00:00:00'); if (d < from) return; }
-      const totalForBatch = kgEach;
-      if (Array.isArray(item.blendComp) && item.blendComp.length) {
-        item.blendComp.forEach(c => {
-          const kg = totalForBatch * (c.pct / 100);
-          usage[c.origin] = (usage[c.origin] || 0) + kg;
-        });
+  // ADD / EDIT ORDER
+  window.openAdd=function(){
+    editOrderId=null;
+    document.getElementById('add-title').textContent='주문 추가';
+    document.getElementById('f-co').value='';
+    document.getElementById('f-lines').value='';
+    document.getElementById('f-memo').value='';
+    document.getElementById('f-date').value=todayStr();
+    document.getElementById('addModal').classList.add('show');
+    setTimeout(function(){document.getElementById('f-co').focus()},300);
+  };
+  window.openEdit=function(id){
+    var o=orders.find(function(x){return x.id===id});if(!o)return;
+    editOrderId=id;
+    document.getElementById('add-title').textContent='주문 수정';
+    document.getElementById('f-co').value=o.company||'';
+    document.getElementById('f-lines').value=(o.lines||[]).join('\n');
+    document.getElementById('f-memo').value=o.memo||'';
+    document.getElementById('f-date').value=o.date||todayStr();
+    document.getElementById('addModal').classList.add('show');
+  };
+  window.closeAdd=function(){document.getElementById('addModal').classList.remove('show');hideSuggest()};
+  window.saveOrder=function(){
+    var company=document.getElementById('f-co').value.trim();
+    var lraw=document.getElementById('f-lines').value.trim();
+    var memo=document.getElementById('f-memo').value.trim();
+    var date=document.getElementById('f-date').value||todayStr();
+    if(!company){toast('거래처명을 입력해주세요');return}
+    if(!lraw){toast('품목·수량을 입력해주세요');return}
+    var lines=lraw.split('\n').map(function(s){return s.trim()}).filter(Boolean);
+    if(editOrderId){
+      updateDoc(doc(db,'orders',editOrderId),{company:company,lines:lines,memo:memo,date:date})
+        .then(function(){closeAdd();toast('수정했어요')}).catch(function(e){toast('ERR: '+e.message)});
+    }else{
+      addDoc(collection(db,'orders'),{company:company,lines:lines,memo:memo,date:date,done:false,createdAt:Timestamp.now()})
+        .then(function(){closeAdd();toast('추가했어요')}).catch(function(e){toast('ERR: '+e.message)});
+    }
+  };
+
+  // AUTOCOMPLETE
+  function coNames(){
+    var n=[];
+    clients.forEach(function(c){if(c.name&&n.indexOf(c.name)<0)n.push(c.name)});
+    orders.forEach(function(o){if(o.company&&n.indexOf(o.company)<0)n.push(o.company)});
+    return n;
+  }
+  window.showSuggest=function(val){
+    var box=document.getElementById('co-suggest');
+    var q=val.trim().toLowerCase();
+    var list=q?coNames().filter(function(n){return n.toLowerCase().indexOf(q)>=0}):coNames();
+    if(!list.length){box.style.display='none';return}
+    box.innerHTML=list.map(function(n){return'<div class="co-si" onmousedown="event.preventDefault()" onclick="pickCo(\''+esc(n)+'\')">'+esc(n)+'</div>'}).join('');
+    box.style.display='block';
+  };
+  function hideSuggest(){document.getElementById('co-suggest').style.display='none'}
+  window.hideSuggest=hideSuggest;
+  window.pickCo=function(name){document.getElementById('f-co').value=name;hideSuggest();document.getElementById('f-lines').focus()};
+
+  // PASTE (표 형식: 거래처 / 품명 / 수량, 여러 건)
+  var parsedOrders=[];
+  window.openPaste=function(){document.getElementById('pasteModal').classList.add('show')};
+  window.closePaste=function(){
+    document.getElementById('pasteModal').classList.remove('show');
+    document.getElementById('paste-txt').value='';
+    document.getElementById('parse-box').style.display='none';
+    parsedOrders=[];
+  };
+  function splitCols(line){
+    // 탭 우선(빈칸 보존), 없으면 2칸 이상 공백으로 분리
+    if(line.indexOf('\t')>=0) return line.split('\t').map(function(s){return s.trim()});
+    return line.split(/\s{2,}/).map(function(s){return s.trim()});
+  }
+  function stripUnit(item){
+    // 규격(1kg, 200g, 500ml)·단위(개, 봉, 박스 등) 토큰 제거
+    if(!item) return item;
+    var toks=item.split(/\s+/).filter(function(t){
+      if(/^\d+(\.\d+)?(kg|g|ml|l)$/i.test(t)) return false;
+      if(/^(개|봉|박스|팩|병|포|봉지|ea|pcs)$/i.test(t)) return false;
+      return true;
+    });
+    return toks.join(' ').trim();
+  }
+  window.parsePaste=function(){
+    var text=document.getElementById('paste-txt').value;
+    var rawLines=text.split('\n');
+    parsedOrders=[];
+    // 헤더/합계 줄 제외한 데이터 줄
+    var dataLines=rawLines.filter(function(l){
+      var t=l.trim();
+      if(!t) return false;
+      if(/^(거래처|합계)/.test(t)) return false;
+      return true;
+    });
+    // PC 형식 감지: 품목코드(5~6자리) 컬럼 + 컬럼수 많음
+    var isPC=false;
+    for(var i=0;i<dataLines.length;i++){
+      var c=splitCols(dataLines[i]);
+      if(c.length>=8 && c.some(function(x){return /^\d{5,6}$/.test(x)})){ isPC=true; break; }
+    }
+    var lastCompany='';
+    dataLines.forEach(function(raw){
+      var cols=splitCols(raw);
+      var company='', item='', qty='';
+      if(isPC){
+        // PC 고정 컬럼: [0]거래처 [6]품명 [마지막]수량
+        company=cols[0]||'';
+        item=cols[6]||'';
+        if(!item){ for(var k=6;k<cols.length-1;k++){ if(cols[k]&&!/^\d+$/.test(cols[k])){item=cols[k];break;} } }
+        qty=cols[cols.length-1]||'';
+        if(!/^\d+(\.\d+)?$/.test(qty)){ for(var k2=cols.length-1;k2>=0;k2--){ if(/^\d+(\.\d+)?$/.test(cols[k2])){qty=cols[k2];break;} } }
       } else {
-        const origin = item.name.replace(/^[^\uAC00-\uD7A3a-zA-Z]+/, '').trim();
-        usage[origin] = (usage[origin] || 0) + totalForBatch;
+        // 모바일: 거래처 생략 판정을 먼저 (첫 칸이 빈칸이거나 날짜패턴이면 위 거래처로 연결)
+        var DATE_RE=/^\d{1,4}[\/\-]\d{1,2}([\/\-]\d{1,2})?$/;
+        var companyOmitted=(cols[0]===''||DATE_RE.test(cols[0]));
+        if(companyOmitted){ company=lastCompany; }
+        else { company=cols[0]; cols=cols.slice(1); }
+        // 남은 칸에서 날짜·빈칸 제거
+        var f=cols.filter(function(c){ return c!=='' && !DATE_RE.test(c); });
+        if(f.length>=2 && /^\d+(\.\d+)?$/.test(f[f.length-1])){ qty=f[f.length-1]; item=f.slice(0,f.length-1).join(' '); }
+        else if(f.length===1){ var m=f[0].match(/^(.*?)\s*(\d+(?:\.\d+)?)\s*$/); if(m){item=m[1].trim();qty=m[2];}else item=f[0]; }
+        else item=f.join(' ');
+      }
+      item=stripUnit(item);
+      if(company) lastCompany=company; else company=lastCompany;
+      if(!company && !item) return;
+      var line=(item + (qty?(' '+qty):'')).trim();
+      if(!line) return;
+      var prev=parsedOrders[parsedOrders.length-1];
+      if(prev && prev.company===(company||'(미지정)')){
+        prev.lines.push(line);
+      } else {
+        parsedOrders.push({company:company||'(미지정)', lines:[line]});
       }
     });
-  });
-  return Object.entries(usage).map(([origin, kg]) => ({ origin, kg })).sort((a, b) => b.kg - a.kg);
-}
-
-let originPeriod = 'week';
-function dashOrigin() {
-  const data = originUsage(originPeriod);
-  const toggle = `<div class="d-seg-toggle">
-    <button class="d-seg-btn ${originPeriod==='week'?'on':''}" onclick="setOriginPeriod('week')">주별 (최근7일)</button>
-    <button class="d-seg-btn ${originPeriod==='month'?'on':''}" onclick="setOriginPeriod('month')">월별 (최근30일)</button>
-  </div>`;
-  if (!data.length) {
-    return toggle + '<div class="empty">집계할 데이터가 없습니다.<br>날짜와 생두투입량이 입력된 배치만 집계됩니다.</div>';
-  }
-  const max = data[0].kg || 1;
-  const bars = data.map((d, i) => `<div class="d-bar-item">
-    <div class="d-bar-top"><span class="d-bar-name">${d.origin}</span><span class="d-bar-val">${Math.round(d.kg * 10) / 10}kg</span></div>
-    <div class="d-bar-track"><div class="d-bar-fill" style="width:${Math.max(2, (d.kg / max) * 100)}%;background:${originColor(i)}"></div></div>
-  </div>`).join('');
-  return toggle + bars;
-}
-window.setOriginPeriod = function(p) { originPeriod = p; renderDashboard(); };
-
-function dashBlend() {
-  const blends = [];
-  allItemsFlat().forEach(({ machine, item }) => {
-    if (Array.isArray(item.blendComp) && item.blendComp.length) {
-      blends.push({ machine, item });
-    }
-  });
-  if (!blends.length) {
-    return '<div class="empty">구성비율이 입력된 블렌드가 없습니다.<br>품목 수정에서 블렌드 구성비율을 입력해주세요.</div>';
-  }
-  return blends.map(({ machine, item }) => {
-    const comp = item.blendComp;
-    const total = comp.reduce((s, c) => s + c.pct, 0) || 100;
-    const kgEach = parseInputKg(item.input);
-    const seg = comp.map((c, i) => `<div class="bc-seg" style="width:${(c.pct / total) * 100}%;background:${originColor(i)}">${c.pct}%</div>`).join('');
-    const lg = comp.map((c, i) => {
-      const kg = kgEach ? ` ${Math.round(kgEach * (c.pct / 100) * 100) / 100}kg` : '';
-      return `<span><span class="d-dot" style="background:${originColor(i)}"></span>${c.origin} ${c.pct}%${kg}</span>`;
+    var box=document.getElementById('parse-box');
+    if(!parsedOrders.length){ box.style.display='none'; return; }
+    var itemCount=parsedOrders.reduce(function(s,o){return s+o.lines.length},0);
+    document.getElementById('pr-head').textContent='✓ '+parsedOrders.length+'건 ('+itemCount+'품목) 인식됨';
+    document.getElementById('pr-list').innerHTML=parsedOrders.map(function(o){
+      var lineHtml=o.lines.map(function(l){return '<div style="font-size:11px;color:var(--t2);line-height:1.5">'+esc(l)+'</div>'}).join('');
+      return '<div style="display:flex;align-items:flex-start;gap:8px;padding:6px 0;border-bottom:1px solid rgba(31,186,136,.12)">'
+        +'<span style="font-size:12px;font-weight:700;color:var(--text);width:84px;flex-shrink:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(o.company)+'</span>'
+        +'<span style="flex:1">'+lineHtml+'</span>'
+      +'</div>';
     }).join('');
-    return `<div class="d-blend-item">
-      <div class="d-blend-name">${item.name}<span class="d-mtag">${machine}${kgEach ? ' · ' + (Math.round(kgEach*10)/10) + 'kg' : ''}</span></div>
-      <div class="bc-bar">${seg}</div>
-      <div class="d-lg">${lg}</div>
-    </div>`;
-  }).join('');
-}
+    document.getElementById('pr-apply').textContent=parsedOrders.length+'건 추가';
+    box.style.display='block';
+  };
+  window.applyPaste=function(){
+    if(!parsedOrders.length){toast('표를 붙여넣어주세요');return}
+    var td=todayStr();
+    var promises=parsedOrders.map(function(o){
+      return addDoc(collection(db,'orders'),{company:o.company,lines:o.lines,memo:'',date:td,done:false,createdAt:Timestamp.now()});
+    });
+    Promise.all(promises)
+      .then(function(){var n=parsedOrders.length;closePaste();toast(n+'건 추가했어요')})
+      .catch(function(e){toast('ERR: '+e.message)});
+  };
 
-window.switchTab = function(el) {
-  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-  el.classList.add('active');
-  searchQuery = '';
-  if (el.dataset.view === 'dashboard') {
-    curView = 'dashboard';
-  } else {
-    curView = 'machine';
-    curMachine = el.dataset.m;
+  // HISTORY
+  var histDayText={};
+  window.copyDay=function(dt){
+    var txt=histDayText[dt]||'';
+    if(!txt){toast('복사할 내역이 없어요');return}
+    function done(){toast('복사했어요')}
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(done).catch(function(){fallback(txt,done)});
+    }else{fallback(txt,done)}
+  };
+  function fallback(txt,cb){
+    var ta=document.createElement('textarea');
+    ta.value=txt;ta.style.position='fixed';ta.style.left='-9999px';
+    document.body.appendChild(ta);ta.focus();ta.select();
+    try{document.execCommand('copy');cb()}catch(e){toast('복사 실패')}
+    document.body.removeChild(ta);
   }
-  render();
-};
+  window.setSeg=function(btn,seg){
+    histSeg=seg;
+    var bs=document.querySelectorAll('.seg-btn');for(var i=0;i<bs.length;i++)bs[i].classList.remove('on');
+    btn.classList.add('on');
+    var row=document.getElementById('date-picker-row');
+    if(seg==='date'){
+      row.classList.add('show');
+      if(!document.getElementById('hist-to').value)document.getElementById('hist-to').value=todayStr();
+      if(!document.getElementById('hist-from').value){var d=new Date(todayStr()+'T00:00:00');d.setDate(d.getDate()-6);document.getElementById('hist-from').value=ds(d)}
+    }else{row.classList.remove('show')}
+    renderHistory();
+  };
+  function renderHistory(){
+    var n=new Date(),filtered;
+    if(histSeg==='week'){
+      var mon=new Date(n);mon.setDate(n.getDate()-n.getDay()+(n.getDay()===0?-6:1));mon.setHours(0,0,0,0);
+      filtered=orders.filter(function(o){return new Date(o.date+'T00:00:00')>=mon});
+    }else if(histSeg==='month'){
+      var pfx=n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0');
+      filtered=orders.filter(function(o){return o.date&&o.date.indexOf(pfx)===0});
+    }else if(histSeg==='date'){
+      var from=document.getElementById('hist-from').value;
+      var to=document.getElementById('hist-to').value;
+      filtered=orders.filter(function(o){return o.date&&(!from||o.date>=from)&&(!to||o.date<=to)});
+    }else{filtered=orders.slice()}
+    var hq=(document.getElementById('histSearch')?document.getElementById('histSearch').value.toLowerCase():'');
+    if(hq)filtered=filtered.filter(function(o){return o.company.toLowerCase().indexOf(hq)>=0||(o.lines||[]).join(' ').toLowerCase().indexOf(hq)>=0});
+    var dc=filtered.filter(function(o){return o.done}).length;
+    document.getElementById('h-total').textContent=filtered.length;
+    document.getElementById('h-rate').textContent=filtered.length?Math.round(dc/filtered.length*100)+'%':'—';
+    var byD={};
+    filtered.forEach(function(o){if(!byD[o.date])byD[o.date]=[];byD[o.date].push(o)});
+    var dates=Object.keys(byD).sort(function(a,b){return b<a?-1:b>a?1:0});
+    var body=document.getElementById('hist-body');
+    if(!dates.length){body.innerHTML='<div class="empty"><div class="empty-ic">📭</div><div class="empty-txt">'+(hq?'검색 결과가 없어요':'내역이 없어요')+'</div></div>';return}
+    body.innerHTML=dates.map(function(dt){
+      var ds2=byD[dt].slice().sort(function(a,b){var ta=a.createdAt&&a.createdAt.seconds?a.createdAt.seconds:0;var tb=b.createdAt&&b.createdAt.seconds?b.createdAt.seconds:0;return ta-tb});
+      histDayText[dt]=ds2.map(function(o){return o.company+'\n'+(o.lines||[]).join(' / ')}).join('\n');
+      var label=dt===todayStr()?'오늘 ('+fd(dt)+')':fd(dt);
+      var rows=ds2.map(function(o){
+        return'<div class="hist-row" style="cursor:pointer;position:relative" onclick="openEdit(\''+o.id+'\')">'
+          +'<div class="hdot '+(o.done?'done':'pend')+'"></div>'
+          +'<div class="hm"><div class="hm-co">'+esc(o.company)+'</div>'
+          +'<div class="hm-it">'+esc((o.lines||[]).join(' / '))+'</div></div>'
+          +'<button class="del-btn" style="position:static;margin-left:auto" onclick="event.stopPropagation();delOrder(\''+o.id+'\')">✕</button>'
+        +'</div>';
+      }).join('');
+      return'<div class="day-group">'
+        +'<div class="day-header"><span class="day-label">'+label+'</span>'
+          +'<span style="display:flex;align-items:center;gap:8px">'
+            +'<button class="text-btn" style="color:var(--amber);background:var(--abg)" onclick="copyDay(\''+dt+'\')">📋 복사</button>'
+            +'<span class="day-count">'+ds2.length+'건</span>'
+          +'</span></div>'
+        +'<div class="hist-rows">'+rows+'</div>'
+      +'</div>';
+    }).join('');
+  }
+  window.renderHistory=renderHistory;
 
-window.connectFirebase = function() {
-  const url = document.getElementById('fbUrlInput').value.trim();
-  if (!url) return;
-  initFirebase(url);
-};
+  // CLIENTS
+  window.toggleUploadPanel=function(){document.getElementById('upload-panel').classList.toggle('show')};
+  window.handleUpload=function(input){
+    var file=input.files[0];if(!file)return;
+    var ext=file.name.split('.').pop().toLowerCase();
+    if(ext==='csv'){
+      var r=new FileReader();
+      r.onload=function(e){
+        var rows=e.target.result.split('\n');var list=[];
+        rows.forEach(function(row,i){
+          var cols=row.split(',');
+          var name=(cols[0]||'').replace(/"/g,'').trim();
+          var item=(cols[1]||'').replace(/"/g,'').trim();
+          if(!name)return;
+          if(i===0&&['거래처명','거래처','name'].indexOf(name.toLowerCase())>=0)return;
+          list.push({name:name,item:item});
+        });
+        mergeClients(list);
+      };
+      r.readAsText(file,'UTF-8');
+    }else{
+      if(!window.XLSX){var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';s.onload=function(){parseXlsx(file)};document.head.appendChild(s)}
+      else parseXlsx(file);
+    }
+    input.value='';
+  };
+  function parseXlsx(file){
+    var r=new FileReader();
+    r.onload=function(e){
+      var wb=XLSX.read(new Uint8Array(e.target.result),{type:'array'});
+      var ws=wb.Sheets[wb.SheetNames[0]];
+      var data=XLSX.utils.sheet_to_json(ws,{header:1});var list=[];
+      data.forEach(function(row,i){
+        var name=String(row[0]||'').trim();var item=String(row[1]||'').trim();
+        if(!name)return;
+        if(i===0&&['거래처명','거래처','name'].indexOf(name.toLowerCase())>=0)return;
+        list.push({name:name,item:item});
+      });
+      mergeClients(list);
+    };
+    r.readAsArrayBuffer(file);
+  }
+  function mergeClients(list){
+    var added=0;var promises=[];
+    list.forEach(function(row){
+      if(!row.name)return;
+      if(clients.find(function(c){return c.name===row.name}))return;
+      var items=row.item?row.item.split(/[,，]/).map(function(s){return s.trim()}).filter(Boolean):[];
+      promises.push(addDoc(collection(db,'clients'),{name:row.name,items:items,memo:'',createdAt:Timestamp.now()}));
+      added++;
+    });
+    Promise.all(promises).then(function(){
+      document.getElementById('upload-panel').classList.remove('show');
+      toast(added+'개 거래처 추가됨');
+    }).catch(function(e){toast('ERR: '+e.message)});
+  }
+  function renderClients(){
+    var q=(document.getElementById('clientSearch')?document.getElementById('clientSearch').value:'').toLowerCase();
+    var list=q?clients.filter(function(c){return c.name.toLowerCase().indexOf(q)>=0}):clients.slice();
+    var cm={},lm={};
+    orders.forEach(function(o){cm[o.company]=(cm[o.company]||0)+1;if(!lm[o.company]||o.date>lm[o.company])lm[o.company]=o.date});
+    list.sort(function(a,b){return(cm[b.name]||0)-(cm[a.name]||0)});
+    var wrap=document.getElementById('cl-list');
+    if(!list.length){wrap.innerHTML='<div class="empty"><div class="empty-ic">🏪</div><div class="empty-txt">거래처가 없어요</div></div>';return}
+    wrap.innerHTML=list.map(function(c,i){
+      var col=AV[i%AV.length];var bg=col[0],tc=col[1];
+      var cnt=cm[c.name]||0;var last=lm[c.name];
+      var ll=!last?'—':last===todayStr()?'오늘':last===yday()?'어제':fd(last);
+      var fc=cnt>=20?'fh':cnt>=8?'fm':'fl';
+      var ft=cnt>=20?'주 3회↑':cnt>=8?'주 1~2회':'간헐적';
+      return'<div class="cl-card">'
+        +'<div class="av" style="background:'+bg+';color:'+tc+'">'+esc(c.name.slice(0,2))+'</div>'
+        +'<div class="cl-info"><div class="cl-name">'+esc(c.name)+'</div>'
+        +'<div class="cl-items">'+esc((c.items||[]).join(' · ')||'—')+'</div>'
+        +'<span class="freq '+fc+'">'+ft+'</span>'
+        +(c.memo?'<div style="font-size:10px;color:var(--t3);margin-top:3px;font-family:var(--mono)">'+esc(c.memo)+'</div>':'')+'</div>'
+        +'<div class="cl-right"><div class="cl-cnt">'+cnt+'</div><div class="cl-last">'+ll+'</div></div>'
+        +'<button class="cl-del" onclick="delClient(\''+c.id+'\')">✕</button>'
+      +'</div>';
+    }).join('');
+  }
+  window.renderClients=renderClients;
+  window.openAddClient=function(){
+    editClientId=null;
+    document.getElementById('cl-title').textContent='거래처 추가';
+    document.getElementById('cl-name').value='';document.getElementById('cl-items').value='';document.getElementById('cl-memo').value='';
+    document.getElementById('clientModal').classList.add('show');
+  };
+  window.closeClientModal=function(){document.getElementById('clientModal').classList.remove('show')};
+  window.saveClient=function(){
+    var name=document.getElementById('cl-name').value.trim();
+    var iraw=document.getElementById('cl-items').value.trim();
+    var memo=document.getElementById('cl-memo').value.trim();
+    if(!name){toast('거래처명을 입력해주세요');return}
+    var items=iraw?iraw.split(/[,，、]/).map(function(s){return s.trim()}).filter(Boolean):[];
+    if(editClientId){
+      updateDoc(doc(db,'clients',editClientId),{name:name,items:items,memo:memo})
+        .then(function(){closeClientModal();toast('수정했어요')}).catch(function(e){toast('ERR: '+e.message)});
+    }else{
+      if(clients.find(function(c){return c.name===name})){toast('이미 있는 거래처예요');return}
+      addDoc(collection(db,'clients'),{name:name,items:items,memo:memo,createdAt:Timestamp.now()})
+        .then(function(){closeClientModal();toast('추가했어요')}).catch(function(e){toast('ERR: '+e.message)});
+    }
+  };
+  window.delClient=function(id){if(!confirm('거래처를 삭제할까요?'))return;deleteDoc(doc(db,'clients',id)).catch(function(e){toast('ERR: '+e.message)})};
 
-function showModal() { document.getElementById('modalBg').classList.add('show'); }
-window.closeModal = function() {
-  document.getElementById('modalBg').classList.remove('show');
-  editingItemId = null; editingLogId = null; editingIntakeId = null;
-};
-window.bgClose = function(e) {
-  if (e.target === document.getElementById('modalBg')) closeModal();
-};
+  // BLEND
+  function renderBlends(){
+    var list=document.getElementById('blend-list');
+    var bq=(document.getElementById('blendSearch')?document.getElementById('blendSearch').value.toLowerCase():'');
+    var bdata=bq?blends.filter(function(b){return b.name.toLowerCase().indexOf(bq)>=0||(b.client||'').toLowerCase().indexOf(bq)>=0}):blends;
+    if(!bdata.length){list.innerHTML='<div class="empty"><div class="empty-ic">☕</div><div class="empty-txt">'+(bq?'검색 결과가 없어요':'블렌드가 없어요')+'</div></div>';return}
+    list.innerHTML=bdata.map(function(b){
+      var total=b.ratios.reduce(function(s,r){return s+(parseFloat(r.pct)||0)},0)||1;
+      var bars=b.ratios.map(function(r,i){
+        var pct=Math.round((parseFloat(r.pct)||0)/total*100);
+        return'<div class="bbar-row">'
+          +'<div class="bbar-label">'+esc(r.bean)+'</div>'
+          +'<div class="bbar-track"><div class="bbar-fill" style="width:'+pct+'%;background:'+BC[i%BC.length]+'"></div></div>'
+          +'<div class="bbar-pct">'+pct+'%</div>'
+        +'</div>';
+      }).join('');
+      return'<div class="blend-card" onclick="openEditBlend(\''+b.id+'\')">'
+        +'<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">'
+          +'<div class="blend-name">'+esc(b.name)+'</div>'
+          +(b.client?'<div style="font-size:11px;color:var(--t3);font-family:var(--mono)">'+esc(b.client)+'</div>':'')
+        +'</div>'
+        +'<div class="blend-bars">'+bars+'</div>'
+        +(b.memo?'<div style="font-size:11px;color:var(--t3);margin-top:10px;font-family:var(--mono)">'+esc(b.memo)+'</div>':'')
+        +'<button class="blend-del" onclick="event.stopPropagation();delBlend(\''+b.id+'\')">✕</button>'
+      +'</div>';
+    }).join('');
+  }
+  window.renderBlends=renderBlends;
+  window.openAddBlend=function(){
+    editBlendId=null;
+    document.getElementById('blend-title').textContent='블렌드 추가';
+    document.getElementById('bl-name').value='';document.getElementById('bl-client').value='';document.getElementById('bl-memo').value='';
+    document.getElementById('bl-cl-list').innerHTML=clients.map(function(c){return'<option value="'+esc(c.name)+'">'}).join('');
+    initRatioRows([{bean:'',pct:''},{bean:'',pct:''},{bean:'',pct:''},{bean:'',pct:''}]);
+    document.getElementById('blendModal').classList.add('show');
+  };
+  window.openEditBlend=function(id){
+    var b=blends.find(function(x){return x.id===id});if(!b)return;
+    editBlendId=id;
+    document.getElementById('blend-title').textContent='블렌드 수정';
+    document.getElementById('bl-name').value=b.name||'';document.getElementById('bl-client').value=b.client||'';document.getElementById('bl-memo').value=b.memo||'';
+    document.getElementById('bl-cl-list').innerHTML=clients.map(function(c){return'<option value="'+esc(c.name)+'">'}).join('');
+    initRatioRows(b.ratios.length?b.ratios:[{bean:'',pct:''},{bean:'',pct:''},{bean:'',pct:''},{bean:'',pct:''}]);
+    document.getElementById('blendModal').classList.add('show');
+  };
+  window.closeBlendModal=function(){document.getElementById('blendModal').classList.remove('show')};
+  function initRatioRows(ratios){document.getElementById('ratio-rows').innerHTML='';ratios.forEach(function(r){addRatioRow(r.bean,r.pct)})}
+  window.addRatioRow=function(bean,pct){
+    bean=bean||'';pct=pct||'';
+    var wrap=document.getElementById('ratio-rows');
+    if(wrap.querySelectorAll('.ratio-row').length>=4){toast('최대 4개까지');return}
+    var row=document.createElement('div');row.className='ratio-row';
+    var i1=document.createElement('input');i1.type='text';i1.placeholder='원두명';i1.value=bean;i1.className='ri-name';
+    var i2=document.createElement('input');i2.type='number';i2.placeholder='%';i2.value=pct;i2.min='0';i2.max='100';i2.className='ri-pct';
+    var btn=document.createElement('button');btn.className='ratio-del';btn.textContent='−';btn.onclick=function(){row.remove()};
+    row.appendChild(i1);row.appendChild(i2);row.appendChild(btn);wrap.appendChild(row);
+  };
+  window.saveBlend=function(){
+    var name=document.getElementById('bl-name').value.trim();
+    if(!name){toast('블렌드명을 입력해주세요');return}
+    var client=document.getElementById('bl-client').value.trim();
+    var memo=document.getElementById('bl-memo').value.trim();
+    var rows=document.querySelectorAll('#ratio-rows .ratio-row');var ratios=[];
+    rows.forEach(function(row){var inp=row.querySelectorAll('input');var bean=inp[0].value.trim();var pct=parseFloat(inp[1].value)||0;if(bean)ratios.push({bean:bean,pct:pct})});
+    if(!ratios.length){toast('원두를 최소 1개 추가해주세요');return}
+    if(editBlendId){
+      updateDoc(doc(db,'blends',editBlendId),{name:name,client:client,memo:memo,ratios:ratios})
+        .then(function(){closeBlendModal();toast('수정했어요')}).catch(function(e){toast('ERR: '+e.message)});
+    }else{
+      addDoc(collection(db,'blends'),{name:name,client:client,memo:memo,ratios:ratios,createdAt:Timestamp.now()})
+        .then(function(){closeBlendModal();toast('저장했어요')}).catch(function(e){toast('ERR: '+e.message)});
+    }
+  };
+  window.delBlend=function(id){if(!confirm('삭제할까요?'))return;deleteDoc(doc(db,'blends',id)).catch(function(e){toast('ERR: '+e.message)})};
 
-if (DB_URL) { initFirebase(DB_URL); } else { render(); }
+  // BACKDROP
+  ['addModal','pasteModal','clientModal','blendModal'].forEach(function(id){
+    document.getElementById(id).addEventListener('click',function(e){
+      if(e.target===document.getElementById(id))document.getElementById(id).classList.remove('show');
+    });
+  });
+}
 </script>
 
 
