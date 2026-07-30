@@ -827,7 +827,7 @@ function startApp(cfg) {
     if(!dates.length){body.innerHTML='<div class="empty"><div class="empty-ic">📭</div><div class="empty-txt">'+(hq?'검색 결과가 없어요':'내역이 없어요')+'</div></div>';return}
     body.innerHTML=dates.map(function(dt){
       var ds2=byD[dt].slice().sort(function(a,b){var ta=a.createdAt&&a.createdAt.seconds?a.createdAt.seconds:0;var tb=b.createdAt&&b.createdAt.seconds?b.createdAt.seconds:0;return ta-tb});
-      histDayText[dt]=ds2.map(function(o){return (o.company+' '+(o.lines||[]).join(' / ')).trim()}).join('\n');
+      histDayText[dt]=ds2.map(function(o){return o.company+'\n'+(o.lines||[]).join(' / ')}).join('\n');
       var label=dt===todayStr()?'오늘 ('+fd(dt)+')':fd(dt);
       var rows=ds2.map(function(o){
         return'<div class="hist-row" style="cursor:pointer;position:relative" onclick="openEdit(\''+o.id+'\')">'
