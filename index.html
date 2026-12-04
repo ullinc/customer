@@ -342,10 +342,15 @@ html,body{height:100%;font-family:'Noto Sans KR',sans-serif;background:var(--bg)
 (function(){
   var KEY='ull_theme';
   function sys(){return (window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light'}
-  function save(v){try{localStorage.setItem(KEY,v)}catch(e){}}
+  var cur=null;   // 한 번 정해진 값을 페이지가 살아있는 동안 유지한다.
+                  // localStorage 가 막힌 환경에서 매번 기기 설정을 다시 읽으면
+                  // 테마와 버튼 아이콘이 어긋날 수 있어 캐시해 둔다
+  function save(v){cur=v;try{localStorage.setItem(KEY,v)}catch(e){}}
   function pref(){
+    if(cur)return cur;
     var v=null;try{v=localStorage.getItem(KEY)}catch(e){}
-    if(v!=='light'&&v!=='dark'){v=sys();save(v)}   // 첫 방문 또는 예전 'auto' 값
+    if(v!=='light'&&v!=='dark'){v=sys()}   // 첫 방문 또는 예전 'auto' 값
+    save(v);
     return v;
   }
   function apply(){
@@ -361,6 +366,13 @@ html,body{height:100%;font-family:'Noto Sans KR',sans-serif;background:var(--bg)
     b.textContent=p==='dark'?'🌙':'☀️';
     b.title=p==='dark'?'다크 모드 (눌러서 라이트로)':'라이트 모드 (눌러서 다크로)';
   }
+  var DAYS=['일','월','화','수','목','금','토'];
+  function stamp(){   // 모듈이 뜨기 전에도 상단 날짜가 오늘로 보이게
+    var e=document.getElementById('todayLabel');if(!e)return;
+    var n=new Date();
+    e.textContent=n.getFullYear()+'.'+String(n.getMonth()+1).padStart(2,'0')+'.'+String(n.getDate()).padStart(2,'0')+' ('+DAYS[n.getDay()]+')';
+  }
+  window.paintDateBadge=stamp;
   window.themePref=pref;
   window.applyTheme=apply;
   window.paintThemeIcon=icon;
@@ -370,7 +382,8 @@ html,body{height:100%;font-family:'Noto Sans KR',sans-serif;background:var(--bg)
     if(window.appToast)window.appToast(next==='dark'?'다크 모드':'라이트 모드');
   };
   apply();
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',icon);else icon();
+  function onReady(){icon();stamp()}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',onReady);else onReady();
 })();
 </script>
 </head>
@@ -381,7 +394,7 @@ html,body{height:100%;font-family:'Noto Sans KR',sans-serif;background:var(--bg)
     <div class="topbar-inner">
       <div class="brand">ULL<span>/ 주문관리</span></div>
       <div class="topbar-right">
-        <div id="todayLabel" class="date-badge">2026.06.24 (수)</div>
+        <div id="todayLabel" class="date-badge"></div>
         <button class="theme-btn" id="theme-btn" onclick="cycleTheme()" title="화면 테마" aria-label="화면 테마">☀️</button>
       </div>
     </div>
@@ -393,21 +406,41 @@ html,body{height:100%;font-family:'Noto Sans KR',sans-serif;background:var(--bg)
     <div class="page active" id="page-today">
       <div class="page-inner">
       <div class="stats-row">
-        <div class="stat-card"><div class="stat-label">오늘 주문</div><div class="stat-val" id="s-total">23</div></div>
-        <div class="stat-card"><div class="stat-label">봉투 완료</div><div class="stat-val g" id="s-done">22</div></div>
+        <div class="stat-card"><div class="stat-label">오늘 주문</div><div class="stat-val" id="s-total">—</div></div>
+        <div class="stat-card"><div class="stat-label">봉투 완료</div><div class="stat-val g" id="s-done">—</div></div>
       </div>
       <div class="search-outer">
         <span class="search-ic">🔍</span>
         <input class="search-inp" type="search" placeholder="거래처 또는 품목 검색" id="todaySearch" oninput="renderToday()">
       </div>
       <div class="sec-head">
-        <div class="sec-label">미완료 <span id="s-remain" style="color:var(--text);font-weight:700">1</span></div>
+        <div class="sec-label">미완료 <span id="s-remain" style="color:var(--text);font-weight:700">—</span></div>
         <div style="display:flex;gap:6px;align-items:center">
           <button class="text-btn" onclick="openPaste()" style="color:var(--amber);background:var(--abg)">📋 붙여넣기</button>
           <button class="text-btn" onclick="openAdd()">+ 추가</button>
         </div>
       </div>
-      <div class="order-list" id="order-list"><div class="order-card" onclick="openEdit(&#39;Qqwrk0xL9mU63ug1Sty5&#39;)"><div class="cb" onclick="event.stopPropagation();toggleDone(&#39;Qqwrk0xL9mU63ug1Sty5&#39;,false)"></div><div class="oc-body"><div class="oc-row"><span class="oc-co">주식회사 파프리카</span><span class="oc-lines">코빈상회 에티 11</span></div></div><button class="del-btn" onclick="event.stopPropagation();delOrder(&#39;Qqwrk0xL9mU63ug1Sty5&#39;)">✕</button></div><div class="order-card done" onclick="openEdit(&#39;Es2SkHXcs76a6H7geTpC&#39;)"><div class="cb on" onclick="event.stopPropagation();toggleDone(&#39;Es2SkHXcs76a6H7geTpC&#39;,true)">✓</div><div class="oc-body"><div class="oc-row"><span class="oc-co">헤이즐 앤 커피</span><span class="oc-lines">다크 5</span></div></div><button class="del-btn" onclick="event.stopPropagation();delOrder(&#39;Es2SkHXcs76a6H7geTpC&#39;)">✕</button></div><div class="order-card done" onclick="openEdit(&#39;G4C0bQTOBIR9mvUCc6Cb&#39;)"><div class="cb on" onclick="event.stopPropagation();toggleDone(&#39;G4C0bQTOBIR9mvUCc6Cb&#39;,true)">✓</div><div class="oc-body"><div class="oc-row"><span class="oc-co">오더커피(ORDER COFFEE)</span><span class="oc-lines">다크 10</span></div></div><button class="del-btn" onclick="event.stopPropagation();delOrder(&#39;G4C0bQTOBIR9mvUCc6Cb&#39;)">✕</button></div><div class="order-card done" onclick="openEdit(&#39;rrih7RdV6GY1olnfC4d9&#39;)"><div class="cb on" onclick="event.stopPropagation();toggleDone(&#39;rrih7RdV6GY1olnfC4d9&#39;,true)">✓</div><div class="oc-body"><div class="oc-row"><span class="oc-co">카페테라스 방화점</span><span class="oc-lines">다크 8</span></div></div><button class="del-btn" onclick="event.stopPropagation();delOrder(&#39;rrih7RdV6GY1olnfC4d9&#39;)">✕</button></div><div class="order-card done" onclick="openEdit(&#39;bdOeFjc4n0aeJa2JcruF&#39;)"><div class="cb on" onclick="event.stopPropagation();toggleDone(&#39;bdOeFjc4n0aeJa2JcruF&#39;,true)">✓</div><div class="oc-body"><div class="oc-row"><span class="oc-co">솔리드커피(Solid coffee)</span><span class="oc-lines">다크 1 · 데일리 7 · 에티 1 · 콜롬 1 · 인도 1</span></div></div><button class="del-btn" onclick="event.stopPropagation();delOrder(&#39;bdOeFjc4n0aeJa2JcruF&#39;)">✕</button></div><div class="order-card done" onclick="openEdit(&#39;cVOIkWXBDZWpPVlDeQM3&#39;)"><div class="cb on" onclick="event.stopPropagation();toggleDone(&#39;cVOIkWXBDZWpPVlDeQM3&#39;,true)">✓</div><div class="oc-body"><div class="oc-row"><span class="oc-co">무무드</span><span class="oc-lines">5</span></div></div><button class="del-btn" onclick="event.stopPropagation();delOrder(&#39;cVOIkWXBDZWpPVlDeQM3&#39;)">✕</button></div><div class="order-card done" onclick="openEdit(&#39;TZdd7hUMsTIHg6vzU4R9&#39;)"><div class="cb on" onclick="event.stopPropagation();toggleDone(&#39;TZdd7hUMsTIHg6vzU4R9&#39;,true)">✓</div><div class="oc-body"><div class="oc-row"><span class="oc-co">두남커피</span><span class="oc-lines">ull 다크 6</span></div></div><button class="del-btn" onclick="event.stopPropagation();delOrder(&#39;TZdd7hUMsTIHg6vzU4R9&#39;)">✕</button></div><div class="order-card done" onclick="openEdit(&#39;eZQHv16Qj2XjZiIfEIMv&#39;)"><div class="cb on" onclick="event.stopPropagation();toggleDone(&#39;eZQHv16Qj2XjZiIfEIMv&#39;,true)">✓</div><div class="oc-body"><div class="oc-row"><span class="oc-co">카페냠</span><span class="oc-lines">다크 5</span></div></div><button class="del-btn" onclick="event.stopPropagation();delOrder(&#39;eZQHv16Qj2XjZiIfEIMv&#39;)">✕</button></div><div class="order-card done" onclick="openEdit(&#39;sxaO901UyZVrhbqJejko&#39;)"><div class="cb on" onclick="event.stopPropagation();toggleDone(&#39;sxaO901UyZVrhbqJejko&#39;,true)">✓</div><div class="oc-body"><div class="oc-row"><span class="oc-co">와플로아구월힐캐슬점</span><span class="oc-lines">레귤러 5</span></div></div><button class="del-btn" onclick="event.stopPropagation();delOrder(&#39;sxaO901UyZVrhbqJejko&#39;)">✕</button></div><div class="order-card done" onclick="openEdit(&#39;LfjUohoI85d5gWV0Wvh2&#39;)"><div class="cb on" onclick="event.stopPropagation();toggleDone(&#39;LfjUohoI85d5gWV0Wvh2&#39;,true)">✓</div><div class="oc-body"><div class="oc-row"><span class="oc-co">어로프헤븐(a loaf heaven)</span><span class="oc-lines">레귤러 5</span></div></div><button class="del-btn" onclick="event.stopPropagation();delOrder(&#39;LfjUohoI85d5gWV0Wvh2&#39;)">✕</button></div><div class="order-card done" onclick="openEdit(&#39;zEUdYJaconLpnTYpy3nu&#39;)"><div class="cb on" onclick="event.stopPropagation();toggleDone(&#39;zEUdYJaconLpnTYpy3nu&#39;,true)">✓</div><div class="oc-body"><div class="oc-row"><span class="oc-co">시노라 (SINOLA)</span><span class="oc-lines">비플랫 5 · 나이트블룸 5</span></div></div><button class="del-btn" onclick="event.stopPropagation();delOrder(&#39;zEUdYJaconLpnTYpy3nu&#39;)">✕</button></div><div class="order-card done" onclick="openEdit(&#39;qWZ3PZZqz6lx7H12YomO&#39;)"><div class="cb on" onclick="event.stopPropagation();toggleDone(&#39;qWZ3PZZqz6lx7H12YomO&#39;,true)">✓</div><div class="oc-body"><div class="oc-row"><span class="oc-co">샘물</span><span class="oc-lines">다크 2 · 데일리 8</span></div></div><button class="del-btn" onclick="event.stopPropagation();delOrder(&#39;qWZ3PZZqz6lx7H12YomO&#39;)">✕</button></div><div class="order-card done" onclick="openEdit(&#39;9CPJnp1XMz6unmpBfooj&#39;)"><div class="cb on" onclick="event.stopPropagation();toggleDone(&#39;9CPJnp1XMz6unmpBfooj&#39;,true)">✓</div><div class="oc-body"><div class="oc-row"><span class="oc-co">스위트1225 목동힐스테이트점</span><span class="oc-lines">다크 6</span></div></div><button class="del-btn" onclick="event.stopPropagation();delOrder(&#39;9CPJnp1XMz6unmpBfooj&#39;)">✕</button></div><div class="order-card done" onclick="openEdit(&#39;PU7bYhriFIaFVWUSyaqz&#39;)"><div class="cb on" onclick="event.stopPropagation();toggleDone(&#39;PU7bYhriFIaFVWUSyaqz&#39;,true)">✓</div><div class="oc-body"><div class="oc-row"><span class="oc-co">티케이에이치</span><span class="oc-lines">다크 3</span></div></div><button class="del-btn" onclick="event.stopPropagation();delOrder(&#39;PU7bYhriFIaFVWUSyaqz&#39;)">✕</button></div><div class="order-card done" onclick="openEdit(&#39;KnGonqMCFXuYV14r5gdM&#39;)"><div class="cb on" onclick="event.stopPropagation();toggleDone(&#39;KnGonqMCFXuYV14r5gdM&#39;,true)">✓</div><div class="oc-body"><div class="oc-row"><span class="oc-co">카페 37 연천휴게소</span><span class="oc-lines">데일리 8</span></div></div><button class="del-btn" onclick="event.stopPropagation();delOrder(&#39;KnGonqMCFXuYV14r5gdM&#39;)">✕</button></div><div class="order-card done" onclick="openEdit(&#39;0zUafvPuFlUTojlO1s5Z&#39;)"><div class="cb on" onclick="event.stopPropagation();toggleDone(&#39;0zUafvPuFlUTojlO1s5Z&#39;,true)">✓</div><div class="oc-body"><div class="oc-row"><span class="oc-co">카페쉐어링</span><span class="oc-lines">레귤러 50</span></div></div><button class="del-btn" onclick="event.stopPropagation();delOrder(&#39;0zUafvPuFlUTojlO1s5Z&#39;)">✕</button></div><div class="order-card done" onclick="openEdit(&#39;IswHqE0amaT5DBFjXWzL&#39;)"><div class="cb on" onclick="event.stopPropagation();toggleDone(&#39;IswHqE0amaT5DBFjXWzL&#39;,true)">✓</div><div class="oc-body"><div class="oc-row"><span class="oc-co">얼론투게더(Alone,together)</span><span class="oc-lines">레귤러 5</span></div></div><button class="del-btn" onclick="event.stopPropagation();delOrder(&#39;IswHqE0amaT5DBFjXWzL&#39;)">✕</button></div><div class="order-card done" onclick="openEdit(&#39;BAthqA3agPYjJ0ksZCin&#39;)"><div class="cb on" onclick="event.stopPropagation();toggleDone(&#39;BAthqA3agPYjJ0ksZCin&#39;,true)">✓</div><div class="oc-body"><div class="oc-row"><span class="oc-co">조윤주 대표님</span><span class="oc-lines">ull 레귤러 19 · ull 데일리 1</span></div></div><button class="del-btn" onclick="event.stopPropagation();delOrder(&#39;BAthqA3agPYjJ0ksZCin&#39;)">✕</button></div><div class="order-card done" onclick="openEdit(&#39;8uuBZKh36wvO1Rfyyaua&#39;)"><div class="cb on" onclick="event.stopPropagation();toggleDone(&#39;8uuBZKh36wvO1Rfyyaua&#39;,true)">✓</div><div class="oc-body"><div class="oc-row"><span class="oc-co">바흐브</span><span class="oc-lines">데일리 5</span></div></div><button class="del-btn" onclick="event.stopPropagation();delOrder(&#39;8uuBZKh36wvO1Rfyyaua&#39;)">✕</button></div><div class="order-card done" onclick="openEdit(&#39;0QqLJumAXrAM922eq1oZ&#39;)"><div class="cb on" onclick="event.stopPropagation();toggleDone(&#39;0QqLJumAXrAM922eq1oZ&#39;,true)">✓</div><div class="oc-body"><div class="oc-row"><span class="oc-co">쿠루(COORU)</span><span class="oc-lines">5</span></div></div><button class="del-btn" onclick="event.stopPropagation();delOrder(&#39;0QqLJumAXrAM922eq1oZ&#39;)">✕</button></div><div class="order-card done" onclick="openEdit(&#39;JCFBY39SQLkszfBEok5e&#39;)"><div class="cb on" onclick="event.stopPropagation();toggleDone(&#39;JCFBY39SQLkszfBEok5e&#39;,true)">✓</div><div class="oc-body"><div class="oc-row"><span class="oc-co">하루와(haruwa)</span><span class="oc-lines">레귤러 5</span></div></div><button class="del-btn" onclick="event.stopPropagation();delOrder(&#39;JCFBY39SQLkszfBEok5e&#39;)">✕</button></div><div class="order-card done" onclick="openEdit(&#39;rsPUkF6Mr8pYjG5nHPrl&#39;)"><div class="cb on" onclick="event.stopPropagation();toggleDone(&#39;rsPUkF6Mr8pYjG5nHPrl&#39;,true)">✓</div><div class="oc-body"><div class="oc-row"><span class="oc-co">비·버터리(B·Buttery)</span><span class="oc-lines">다크 12</span></div></div><button class="del-btn" onclick="event.stopPropagation();delOrder(&#39;rsPUkF6Mr8pYjG5nHPrl&#39;)">✕</button></div><div class="order-card done" onclick="openEdit(&#39;IyYzSIxbmYaBufuoor5M&#39;)"><div class="cb on" onclick="event.stopPropagation();toggleDone(&#39;IyYzSIxbmYaBufuoor5M&#39;,true)">✓</div><div class="oc-body"><div class="oc-row"><span class="oc-co">카페라리 성남시청점</span><span class="oc-lines">5</span></div></div><button class="del-btn" onclick="event.stopPropagation();delOrder(&#39;IyYzSIxbmYaBufuoor5M&#39;)">✕</button></div></div>
+      <div class="order-list" id="order-list"><div class="empty"><div class="empty-ic">⏳</div><div class="empty-txt">불러오는 중…</div></div></div>
+<script>
+/* 마지막으로 본 오늘 화면을 바로 복원한다 (로스팅프로파일과 같은 방식).
+   날짜가 바뀌었으면 쓰지 않고 로딩 표시를 그대로 둔다 — 어제 주문이 오늘인 척 보이면 안 되므로. */
+(function(){
+  var KEY='ull_today_cache';
+  function ds(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+  var raw=null;try{raw=localStorage.getItem(KEY)}catch(e){}
+  if(!raw)return;
+  var c=null;try{c=JSON.parse(raw)}catch(e){}
+  if(!c||!c.h||c.d!==ds(new Date()))return;
+  var l=document.getElementById('order-list');if(l)l.innerHTML=c.h;
+  var ids=['s-total','s-done','s-remain'];
+  for(var i=0;i<ids.length;i++){
+    var e=document.getElementById(ids[i]);
+    if(e&&c.s&&c.s[i]!=null)e.textContent=c.s[i];
+  }
+  // 데이터가 붙기 전에 눌러도 오류가 나지 않도록 잠깐 빈 함수를 둔다 (모듈이 뜨면 덮어씀)
+  ['openEdit','toggleDone','delOrder'].forEach(function(n){if(!window[n])window[n]=function(){}});
+})();
+</script>
       </div>
     </div>
 
@@ -659,7 +692,7 @@ function startApp(cfg) {
     var sq=(document.getElementById('todaySearch')?document.getElementById('todaySearch').value.toLowerCase():'');
     if(sq)tod=tod.filter(function(o){return o.company.toLowerCase().indexOf(sq)>=0||(o.lines||[]).join(' ').toLowerCase().indexOf(sq)>=0});
     var list=document.getElementById('order-list');
-    if(!tod.length){list.innerHTML='<div class="empty"><div class="empty-ic">📭</div><div class="empty-txt">'+(sq?'검색 결과가 없어요':'오늘 주문이 없어요')+'</div></div>';return}
+    if(!tod.length){list.innerHTML='<div class="empty"><div class="empty-ic">📭</div><div class="empty-txt">'+(sq?'검색 결과가 없어요':'오늘 주문이 없어요')+'</div></div>';if(!sq)cacheToday();return}
     var sorted=tod.filter(function(o){return!o.done}).concat(tod.filter(function(o){return o.done}));
     list.innerHTML=sorted.map(function(o){
       var lt=(o.lines||[]).join(' · ');
@@ -672,6 +705,19 @@ function startApp(cfg) {
         +'<button class="del-btn" onclick="event.stopPropagation();delOrder(\''+o.id+'\')">✕</button>'
       +'</div>';
     }).join('');
+    if(!sq)cacheToday();
+  }
+  // 다음에 열 때 바로 보여줄 오늘 화면 저장 (검색 중일 땐 저장하지 않음)
+  function cacheToday(){
+    try{
+      localStorage.setItem('ull_today_cache',JSON.stringify({
+        d:todayStr(),
+        s:[document.getElementById('s-total').textContent,
+           document.getElementById('s-done').textContent,
+           document.getElementById('s-remain').textContent],
+        h:document.getElementById('order-list').innerHTML
+      }));
+    }catch(e){}
   }
   window.renderToday=renderToday;
   window.toggleDone=function(id,cur){updateDoc(doc(db,'orders',id),{done:!cur}).catch(function(e){toast('ERR: '+e.message)})};
