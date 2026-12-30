@@ -6,8 +6,11 @@
 <meta name="theme-color" content="#faf8f3">
 <title>주문관리</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23b6772a'/%3E%3Cpath d='M32 12L52 22V44L32 54L12 44V22Z' fill='none' stroke='%23fff' stroke-width='4' stroke-linejoin='round'/%3E%3Cpath d='M12 22L32 32L52 22M32 32V54' fill='none' stroke='%23fff' stroke-width='4' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com/">
-<link href="./index_files/css2" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js">
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js">
+<!-- 글꼴 CSS(287KB)는 첫 화면을 막지 않도록 나중에 적용 -->
+<link href="./index_files/css2" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 :root{
@@ -453,9 +456,9 @@ html,body{height:100%;font-family:'Noto Sans KR',sans-serif;background:var(--bg)
         <button class="seg-btn" onclick="setSeg(this,&#39;date&#39;)">📅 날짜</button>
       </div>
       <div class="date-picker-row" id="date-picker-row">
-        <input type="date" id="hist-from" class="date-inp" onchange="renderHistory()">
+        <input type="date" id="hist-from" class="date-inp" onchange="histDateChanged()">
         <span style="font-size:11px;color:var(--t3);flex-shrink:0;font-family:var(--mono)">—</span>
-        <input type="date" id="hist-to" class="date-inp" onchange="renderHistory()">
+        <input type="date" id="hist-to" class="date-inp" onchange="histDateChanged()">
       </div>
       <div class="hist-stats">
         <div class="hstat"><div class="hstat-label">총 주문</div><div class="hstat-val" id="h-total">—</div></div>
@@ -464,6 +467,9 @@ html,body{height:100%;font-family:'Noto Sans KR',sans-serif;background:var(--bg)
       <div class="search-outer" style="padding-top:4px">
         <span class="search-ic">🔍</span>
         <input class="search-inp" type="search" placeholder="거래처 또는 품목 검색" id="histSearch" oninput="renderHistory()">
+      </div>
+      <div style="display:flex;justify-content:flex-end;padding:0 14px">
+        <button class="text-btn" id="xl-btn" onclick="exportHist()">⬇ 엑셀 저장</button>
       </div>
       <div id="hist-body"></div>
       </div>
@@ -580,7 +586,7 @@ html,body{height:100%;font-family:'Noto Sans KR',sans-serif;background:var(--bg)
 <!-- Firebase SDK -->
 <script type="module">
 import { initializeApp }   from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
-import { getFirestore, collection, doc, addDoc, updateDoc, deleteDoc, onSnapshot, getDocs, query, where, orderBy, Timestamp }
+import { getFirestore, collection, doc, addDoc, setDoc, updateDoc, deleteDoc, onSnapshot, getDoc, getDocs, query, where, orderBy, increment, Timestamp }
   from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
 
 // ── Firebase 설정 (하드코딩) ──
@@ -596,15 +602,14 @@ function startApp(cfg) {
   var db  = getFirestore(app);
 
   // STATE
-  var orders=[], clients=[], blends=[];
+  var orders=[], blends=[];   // orders 는 오늘 주문만. 내역은 histOrders
   var editOrderId=null, editBlendId=null, parsedOrder=null;
   var histSeg='week', currentPage='today';
-  // 실시간 구독은 최근 LOAD_MONTHS 개월치만. 그 이전 주문은 내역에서 필요할 때 1회만 추가로 불러온다
-  var LOAD_MONTHS=6;
-  var archive=[], archiveLoaded=false, archiveLoading=false;
-  function monthsAgo(m){var d=new Date();d.setMonth(d.getMonth()-m);d.setHours(0,0,0,0);return d}
-  var CUTOFF=monthsAgo(LOAD_MONTHS);
-  function allOrders(){return archiveLoaded?orders.concat(archive):orders}
+  // 읽기 수를 줄이려고 지금 보는 화면에 필요한 날짜만 구독한다 (오늘 / 내역에서 고른 기간)
+  var todayUnsub=null, todayDay='', todayReady=false, todayWait=null, todayGo=null;
+  var histOrders=[], histView=[], histSub=null, histUnsub=null, histReady=false;
+  var blendsOn=false, blendsReady=false;
+  var LOADING='<div class="empty"><div class="empty-ic">⏳</div><div class="empty-txt">불러오는 중…</div></div>';
   var DAYS=['일','월','화','수','목','금','토'];
   var AV=[['rgba(31,186,136,.15)','#1fba88'],['rgba(74,143,212,.15)','#4a8fd4'],
           ['rgba(201,138,32,.15)','#c98a20'],['rgba(192,80,80,.15)','#c05050'],
@@ -634,38 +639,118 @@ function startApp(cfg) {
     if(t!==lastDay){
       lastDay=t;
       updateDateLabel();
-      renderToday();
+      ['s-total','s-done','s-remain'].forEach(function(i){document.getElementById(i).textContent='—'});
+      document.getElementById('order-list').innerHTML=LOADING;
+      watchToday();
       if(currentPage==='history')renderHistory();
     }
   },60000);
 
   // FIRESTORE LISTENERS
-  onSnapshot(query(collection(db,'orders'),where('createdAt','>=',Timestamp.fromDate(CUTOFF)),orderBy('createdAt','desc')),function(snap){
-    orders=snap.docs.map(function(d){return Object.assign({id:d.id},d.data())});
-    renderToday();
-    if(currentPage==='history')renderHistory();
-  });
-  onSnapshot(query(collection(db,'clients'),orderBy('createdAt','asc')),function(snap){
-    clients=snap.docs.map(function(d){return Object.assign({id:d.id},d.data())});
-  });
-  onSnapshot(query(collection(db,'blends'),orderBy('createdAt','desc')),function(snap){
-    blends=snap.docs.map(function(d){return Object.assign({id:d.id},d.data())});
-    if(currentPage==='blend')renderBlends();
-  });
+  // 최근 등록순 정렬. 쿼리에 orderBy 를 붙이면 복합 색인이 필요해서 받은 뒤에 정렬한다
+  function toList(snap){
+    return snap.docs.map(function(d){return Object.assign({id:d.id},d.data())}).sort(function(a,b){
+      var x=a.createdAt||{},y=b.createdAt||{};
+      return (y.seconds||0)-(x.seconds||0)||(y.nanoseconds||0)-(x.nanoseconds||0)||(a.id<b.id?1:-1);
+    });
+  }
+  // 서버 응답 전에 오는 첫 스냅샷은 비었거나 일부뿐일 수 있어 건너뛴다.
+  // 그 뒤 "서버 확인 완료" 만 바뀐 알림도 받아야 하므로 includeMetadataChanges 가 꼭 필요하다
+  var META={includeMetadataChanges:true};
+  function loadErr(e){toast('ERR: '+e.message)}
+  function watchToday(){
+    if(todayUnsub)todayUnsub();
+    todayDay=todayStr();todayReady=false;orders=[];
+    todayWait=new Promise(function(r){todayGo=r});
+    todayUnsub=onSnapshot(query(collection(db,'orders'),where('date','==',todayDay)),META,function(snap){
+      if(!todayReady&&snap.metadata.fromCache)return;
+      orders=toList(snap);
+      if(!todayReady){todayReady=true;todayGo()}
+      renderToday();
+    },loadErr);
+  }
+  watchToday();
+  function covers(a,b){return !!a&&a.from<=b.from&&(!a.to||(!!b.to&&b.to<=a.to))}
+  // 내역 구독. 이미 받은 기간 안이면 다시 받지 않는다
+  function watchHist(r){
+    if(r.to>=todayStr())r={from:r.from,to:''};   // 오늘까지 포함하면 끝을 열어 둬 이번 달↔이번 주를 오가도 다시 받지 않게
+    if(covers(histSub,r))return;
+    if(histUnsub)histUnsub();
+    histSub=r;histReady=false;histOrders=[];
+    var c=[where('date','>=',r.from)];if(r.to)c.push(where('date','<=',r.to));
+    histUnsub=onSnapshot(query.apply(null,[collection(db,'orders')].concat(c)),META,function(snap){
+      if(!histReady&&snap.metadata.fromCache)return;
+      histReady=true;histOrders=toList(snap);
+      if(currentPage==='history')renderHistory();
+    },loadErr);
+  }
+  // 블렌드는 탭을 처음 열 때 구독
+  function watchBlends(){
+    if(blendsOn)return;blendsOn=true;
+    onSnapshot(query(collection(db,'blends'),orderBy('createdAt','desc')),META,function(snap){
+      if(!blendsReady&&snap.metadata.fromCache)return;
+      blendsReady=true;
+      blends=snap.docs.map(function(d){return Object.assign({id:d.id},d.data())});
+      if(currentPage==='blend')renderBlends();
+    },loadErr);
+  }
+  function findOrder(id){
+    function f(x){return x.id===id}
+    return orders.find(f)||histOrders.find(f);
+  }
 
-  // 과거 주문 1회 로드 (내역에서 LOAD_MONTHS 이전 날짜를 조회할 때)
-  function loadArchive(){
-    if(archiveLoaded||archiveLoading)return;
-    archiveLoading=true;
-    toast('이전 주문을 불러오는 중…');
-    getDocs(query(collection(db,'orders'),where('createdAt','<',Timestamp.fromDate(CUTOFF)),orderBy('createdAt','desc')))
-      .then(function(snap){
-        archive=snap.docs.map(function(d){return Object.assign({id:d.id},d.data())});
-        archiveLoaded=true;archiveLoading=false;
-        toast('이전 주문 '+archive.length+'건 불러왔어요');
-        if(currentPage==='history')renderHistory();
-      })
-      .catch(function(e){archiveLoading=false;toast('ERR: '+e.message)});
+  // 특정 날짜의 주문 (중복 확인용). 아직 모르면 null
+  var dayCache={};
+  function dayOrders(d){
+    if(d===todayDay&&todayReady)return orders;
+    if(histReady&&covers(histSub,{from:d,to:d}))return histOrders.filter(function(o){return o.date===d});
+    var c=dayCache[d];
+    return c&&c.list&&Date.now()-c.t<30000?c.list:null;
+  }
+  // 네트워크가 느려도 저장이 막히지 않도록 최대 3초만 기다린다
+  function loadDay(d){
+    if(dayOrders(d)||!/^20\d\d-/.test(d))return Promise.resolve();
+    var c=dayCache[d],p;
+    if(d===todayDay)p=todayWait;
+    else if(c&&c.p)p=c.p;
+    else{
+      c=dayCache[d]={};
+      p=c.p=getDocs(query(collection(db,'orders'),where('date','==',d))).then(function(s){
+        c.p=null;c.t=Date.now();c.list=toList(s);
+      }).catch(function(){c.p=null});
+    }
+    return Promise.race([p,new Promise(function(r){setTimeout(r,3000)})]);
+  }
+
+  // 거래처 목록: meta/companies 문서 하나 {names:{거래처명:{n:주문횟수, l:최근주문일, c:거래처DB에 있음}}}
+  var companies={}, coAt=0, coLoading=null;
+  function loadCompanies(){
+    if(coLoading)return coLoading;
+    if(Date.now()-coAt<600000)return Promise.resolve();
+    coLoading=getDoc(doc(db,'meta','companies')).then(function(s){
+      if(s.exists()){companies=s.data().names||{};coAt=Date.now();return}
+      return getDocs(collection(db,'clients')).then(function(q){   // 목록 문서가 없을 때만
+        q.docs.forEach(function(d){var n=d.data().name;if(n&&!companies[n])companies[n]={n:0,c:true}});
+        coAt=Date.now();
+      });
+    }).catch(function(){}).then(function(){
+      coLoading=null;
+      var f=document.getElementById('f-co');
+      if(document.activeElement===f)showSuggest(f.value);
+    });
+    return coLoading;
+  }
+  // 주문 추가·삭제에 맞춰 횟수 갱신. 실패해도 주문 저장에는 영향 없음
+  function bumpCompanies(names,delta,date){
+    var add={},out={};
+    names.forEach(function(n){if(n)add[n]=(add[n]||0)+delta});
+    Object.keys(add).forEach(function(n){
+      var c=companies[n]=Object.assign({},companies[n]);
+      c.n=(c.n||0)+add[n];out[n]={n:increment(add[n])};
+      if(delta>0&&date&&(!c.l||date>c.l))c.l=out[n].l=date;
+    });
+    if(!Object.keys(out).length)return;
+    try{setDoc(doc(db,'meta','companies'),{names:out},{merge:true}).catch(function(){})}catch(e){}
   }
 
   // PAGE NAV
@@ -675,7 +760,7 @@ function startApp(cfg) {
     document.getElementById('page-'+name).classList.add('active');
     btn.classList.add('active');currentPage=name;
     if(name==='history')renderHistory();
-    if(name==='blend')renderBlends();
+    if(name==='blend'){watchBlends();renderBlends()}
   };
   window.onFab=function(){
     if(currentPage==='blend')openAddBlend();
@@ -684,6 +769,7 @@ function startApp(cfg) {
 
   // TODAY
   function renderToday(){
+    if(!todayReady)return;   // 받기 전에는 로딩(또는 지난 화면)을 그대로 둔다
     var tod=orders.filter(function(o){return o.date===todayStr()});
     var done=tod.filter(function(o){return o.done}).length;
     document.getElementById('s-total').textContent=tod.length;
@@ -721,11 +807,16 @@ function startApp(cfg) {
   }
   window.renderToday=renderToday;
   window.toggleDone=function(id,cur){updateDoc(doc(db,'orders',id),{done:!cur}).catch(function(e){toast('ERR: '+e.message)})};
-  window.delOrder=function(id){if(!confirm('삭제할까요?'))return;deleteDoc(doc(db,'orders',id)).catch(function(e){toast('ERR: '+e.message)})};
+  window.delOrder=function(id){
+    if(!confirm('삭제할까요?'))return;
+    var o=findOrder(id);
+    deleteDoc(doc(db,'orders',id)).then(function(){if(o){delete dayCache[o.date];bumpCompanies([o.company],-1)}})
+      .catch(function(e){toast('ERR: '+e.message)});
+  };
 
   // ADD / EDIT ORDER
   window.openAdd=function(){
-    editOrderId=null;
+    editOrderId=null;loadCompanies();
     document.getElementById('add-title').textContent='주문 추가';
     document.getElementById('f-co').value='';
     document.getElementById('f-lines').value='';
@@ -736,8 +827,8 @@ function startApp(cfg) {
     setTimeout(function(){document.getElementById('f-co').focus()},300);
   };
   window.openEdit=function(id){
-    var o=orders.find(function(x){return x.id===id});if(!o)return;
-    editOrderId=id;
+    var o=findOrder(id);if(!o)return;
+    editOrderId=id;loadCompanies();
     document.getElementById('add-title').textContent='주문 수정';
     document.getElementById('f-co').value=o.company||'';
     document.getElementById('f-lines').value=(o.lines||[]).join('\n');
@@ -747,7 +838,9 @@ function startApp(cfg) {
     document.getElementById('addModal').classList.add('show');
   };
   window.closeAdd=function(){document.getElementById('addModal').classList.remove('show');hideSuggest()};
+  var saving=false;
   window.saveOrder=function(){
+    if(saving)return;
     var company=document.getElementById('f-co').value.trim();
     var lraw=document.getElementById('f-lines').value.trim();
     var memo=document.getElementById('f-memo').value.trim();
@@ -755,39 +848,45 @@ function startApp(cfg) {
     if(!company){toast('거래처명을 입력해주세요');return}
     if(!lraw){toast('품목·수량을 입력해주세요');return}
     var lines=lraw.split('\n').map(function(s){return s.trim()}).filter(Boolean);
-    var dn=dupCount(company,date,editOrderId);
-    if(dn&&!confirm(dayWord(date)+' · '+company+' 주문이 이미 '+dn+'건 있어요.\n그래도 저장할까요?'))return;
-    if(editOrderId){
-      updateDoc(doc(db,'orders',editOrderId),{company:company,lines:lines,memo:memo,date:date})
-        .then(function(){closeAdd();toast('수정했어요')}).catch(function(e){toast('ERR: '+e.message)});
-    }else{
-      addDoc(collection(db,'orders'),{company:company,lines:lines,memo:memo,date:date,done:false,createdAt:Timestamp.now()})
-        .then(function(){closeAdd();toast('추가했어요')}).catch(function(e){toast('ERR: '+e.message)});
-    }
+    var eid=editOrderId;
+    saving=true;
+    loadDay(date).then(function(){   // 그 날짜 주문을 받은 뒤 중복 확인
+      saving=false;
+      var dn=dupCount(company,date,eid);
+      if(dn&&!confirm(dayWord(date)+' · '+company+' 주문이 이미 '+dn+'건 있어요.\n그래도 저장할까요?'))return;
+      if(eid){
+        var old=findOrder(eid),oldCo=old&&old.company;
+        updateDoc(doc(db,'orders',eid),{company:company,lines:lines,memo:memo,date:date})
+          .then(function(){
+            closeAdd();toast('수정했어요');dayCache={};
+            if(oldCo&&oldCo!==company){bumpCompanies([oldCo],-1);bumpCompanies([company],1,date)}
+          }).catch(function(e){toast('ERR: '+e.message)});
+      }else{
+        addDoc(collection(db,'orders'),{company:company,lines:lines,memo:memo,date:date,done:false,createdAt:Timestamp.now()})
+          .then(function(){closeAdd();toast('추가했어요');dayCache={};bumpCompanies([company],1,date)}).catch(function(e){toast('ERR: '+e.message)});
+      }
+    });
   };
 
-  // AUTOCOMPLETE (최근 90일 주문 횟수 → 전체 횟수 → 최근 주문일 순, 최대 8개)
+  // AUTOCOMPLETE (최근 90일 안에 주문한 곳 먼저 → 주문 횟수 → 최근 주문일 → 가나다, 최대 8개)
   var SUGGEST_MAX=8;
   var suggestList=[];
   function coNames(){
     var d=new Date();d.setDate(d.getDate()-90);var since=ds(d);
-    var rc={},ac={},last={};
-    allOrders().forEach(function(o){
+    var m={};
+    Object.keys(companies).forEach(function(k){var c=companies[k];if(c.c||c.n>0)m[k]={n:c.n||0,l:c.l||''}});
+    orders.concat(histOrders).forEach(function(o){   // 목록 문서에 아직 없는 거래처 보완
       if(!o.company)return;
-      ac[o.company]=(ac[o.company]||0)+1;
-      if(o.date>=since)rc[o.company]=(rc[o.company]||0)+1;
-      if(!last[o.company]||o.date>last[o.company])last[o.company]=o.date;
+      var c=m[o.company]||(m[o.company]={n:1,l:''});
+      if(o.date>c.l)c.l=o.date;
     });
-    var n=Object.keys(ac);
-    clients.forEach(function(c){if(c.name&&n.indexOf(c.name)<0)n.push(c.name)});
-    n.sort(function(a,b){
-      var r=(rc[b]||0)-(rc[a]||0);if(r)return r;
-      var t=(ac[b]||0)-(ac[a]||0);if(t)return t;
-      var la=last[a]||'',lb=last[b]||'';
-      if(la!==lb)return la<lb?1:-1;
+    return Object.keys(m).sort(function(a,b){
+      var x=m[a],y=m[b];
+      var r=(y.l>=since?1:0)-(x.l>=since?1:0);if(r)return r;
+      if(x.n!==y.n)return y.n-x.n;
+      if(x.l!==y.l)return x.l<y.l?1:-1;
       return a.localeCompare(b,'ko');
     });
-    return n;
   }
   window.showSuggest=function(val){
     var box=document.getElementById('co-suggest');
@@ -815,15 +914,16 @@ function startApp(cfg) {
   function dupCount(company,date,exceptId){
     var c=String(company||'').trim().toLowerCase();
     if(!c||!date)return 0;
-    return allOrders().filter(function(o){
+    return (dayOrders(date)||[]).filter(function(o){
       return o.date===date&&o.id!==exceptId&&String(o.company||'').trim().toLowerCase()===c;
     }).length;
   }
   function dayWord(d){return d===todayStr()?'오늘':fd(d)}
-  window.refreshDup=function(){
+  window.refreshDup=function(loaded){
     var el=document.getElementById('co-dup');if(!el)return;
     var co=document.getElementById('f-co').value;
     var dt=document.getElementById('f-date').value||todayStr();
+    if(loaded!==true&&co.trim()&&!dayOrders(dt))loadDay(dt).then(function(){refreshDup(true)});
     var n=dupCount(co,dt,editOrderId);
     if(!n){el.classList.remove('show');el.textContent='';return}
     el.textContent='⚠ '+dayWord(dt)+' · '+co.trim()+' 주문이 이미 '+n+'건 있어요';
@@ -832,6 +932,7 @@ function startApp(cfg) {
 
   // PASTE (표 형식: 거래처 / 품명 / 수량, 여러 건)
   var parsedOrders=[];
+  var pasting=false;
   window.openPaste=function(){document.getElementById('pasteModal').classList.add('show')};
   window.closePaste=function(){
     document.getElementById('pasteModal').classList.remove('show');
@@ -926,18 +1027,24 @@ function startApp(cfg) {
   };
   window.applyPaste=function(){
     if(!parsedOrders.length){toast('표를 붙여넣어주세요');return}
+    if(pasting)return;pasting=true;
     var td=todayStr();
-    var dups=parsedOrders.filter(function(o){return dupCount(o.company,td,null)>0});
-    if(dups.length){
-      var nm=dups.slice(0,5).map(function(o){return o.company}).join(', ');
-      if(!confirm('오늘 이미 주문이 있는 거래처가 '+dups.length+'곳 있어요.\n('+nm+(dups.length>5?' 외':'')+')\n그래도 '+parsedOrders.length+'건 모두 추가할까요?'))return;
-    }
-    var promises=parsedOrders.map(function(o){
-      return addDoc(collection(db,'orders'),{company:o.company,lines:o.lines,memo:'',date:td,done:false,createdAt:Timestamp.now()});
+    loadDay(td).then(function(){
+      pasting=false;
+      if(!parsedOrders.length)return;   // 기다리는 사이 창을 닫은 경우
+      var dups=parsedOrders.filter(function(o){return dupCount(o.company,td,null)>0});
+      if(dups.length){
+        var nm=dups.slice(0,5).map(function(o){return o.company}).join(', ');
+        if(!confirm('오늘 이미 주문이 있는 거래처가 '+dups.length+'곳 있어요.\n('+nm+(dups.length>5?' 외':'')+')\n그래도 '+parsedOrders.length+'건 모두 추가할까요?'))return;
+      }
+      var names=parsedOrders.map(function(o){return o.company});
+      var promises=parsedOrders.map(function(o){
+        return addDoc(collection(db,'orders'),{company:o.company,lines:o.lines,memo:'',date:td,done:false,createdAt:Timestamp.now()});
+      });
+      Promise.all(promises)
+        .then(function(){var n=parsedOrders.length;closePaste();toast(n+'건 추가했어요');bumpCompanies(names,1,td)})
+        .catch(function(e){toast('ERR: '+e.message)});
     });
-    Promise.all(promises)
-      .then(function(){var n=parsedOrders.length;closePaste();toast(n+'건 추가했어요')})
-      .catch(function(e){toast('ERR: '+e.message)});
   };
 
   // HISTORY
@@ -969,29 +1076,43 @@ function startApp(cfg) {
     }else{row.classList.remove('show')}
     renderHistory();
   };
-  function renderHistory(){
-    var n=new Date(),filtered,all=allOrders();
+  // 지금 고른 기간. 날짜를 치는 도중의 값(0002년 등)이나 빈칸이면 null
+  function histRange(){
+    var n=new Date();
     if(histSeg==='week'){
-      var mon=new Date(n);mon.setDate(n.getDate()-n.getDay()+(n.getDay()===0?-6:1));mon.setHours(0,0,0,0);
-      filtered=all.filter(function(o){return new Date(o.date+'T00:00:00')>=mon});
-    }else if(histSeg==='month'){
-      var pfx=n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0');
-      filtered=all.filter(function(o){return o.date&&o.date.indexOf(pfx)===0});
-    }else if(histSeg==='date'){
-      var from=document.getElementById('hist-from').value;
-      var to=document.getElementById('hist-to').value;
-      if(from&&from<ds(CUTOFF))loadArchive();
-      filtered=all.filter(function(o){return o.date&&(!from||o.date>=from)&&(!to||o.date<=to)});
-    }else{filtered=all.slice()}
+      var mon=new Date(n);mon.setDate(n.getDate()-n.getDay()+(n.getDay()===0?-6:1));
+      return{from:ds(mon),to:''};
+    }
+    if(histSeg==='month'){
+      var pfx=ds(n).slice(0,7);
+      return{from:pfx+'-01',to:pfx+'-31'};
+    }
+    var from=document.getElementById('hist-from').value,to=document.getElementById('hist-to').value;
+    if(from<'2020-01-01'||(to&&to<from))return null;
+    return{from:from,to:to};
+  }
+  var histTimer=null;
+  window.histDateChanged=function(){clearTimeout(histTimer);histTimer=setTimeout(renderHistory,600)};
+  function renderHistory(){
+    var r=histRange(),body=document.getElementById('hist-body');
+    if(r)watchHist(r);
+    if(!r||!histReady){
+      histView=[];
+      document.getElementById('h-total').textContent='—';
+      document.getElementById('h-rate').textContent='—';
+      body.innerHTML=r?LOADING:'<div class="empty"><div class="empty-ic">📅</div><div class="empty-txt">시작일과 종료일을 확인해주세요</div></div>';
+      return;
+    }
+    var filtered=histOrders.filter(function(o){return o.date>=r.from&&(!r.to||o.date<=r.to)});
     var hq=(document.getElementById('histSearch')?document.getElementById('histSearch').value.toLowerCase():'');
     if(hq)filtered=filtered.filter(function(o){return o.company.toLowerCase().indexOf(hq)>=0||(o.lines||[]).join(' ').toLowerCase().indexOf(hq)>=0});
+    histView=filtered;
     var dc=filtered.filter(function(o){return o.done}).length;
     document.getElementById('h-total').textContent=filtered.length;
     document.getElementById('h-rate').textContent=filtered.length?Math.round(dc/filtered.length*100)+'%':'—';
     var byD={};
     filtered.forEach(function(o){if(!byD[o.date])byD[o.date]=[];byD[o.date].push(o)});
     var dates=Object.keys(byD).sort(function(a,b){return b<a?-1:b>a?1:0});
-    var body=document.getElementById('hist-body');
     if(!dates.length){body.innerHTML='<div class="empty"><div class="empty-ic">📭</div><div class="empty-txt">'+(hq?'검색 결과가 없어요':'내역이 없어요')+'</div></div>';return}
     body.innerHTML=dates.map(function(dt){
       var ds2=byD[dt].slice().sort(function(a,b){var ta=a.createdAt&&a.createdAt.seconds?a.createdAt.seconds:0;var tb=b.createdAt&&b.createdAt.seconds?b.createdAt.seconds:0;return ta-tb});
@@ -1017,10 +1138,40 @@ function startApp(cfg) {
   }
   window.renderHistory=renderHistory;
 
+  // 엑셀 저장: 지금 보이는 내역 그대로 (검색 중이면 검색 결과만)
+  var XL_SRC='https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';
+  var XL_SRI='sha384-vtjasyidUo0kW94K5MXDXntzOJpQgBKXmE7e2Ga4LG0skTTLeBi97eFAXsqewJjw';
+  window.exportHist=function(){
+    if(!histView.length){toast('저장할 내역이 없어요');return}
+    if(window.XLSX){writeHist();return}
+    toast('엑셀 준비 중…');
+    var s=document.createElement('script');
+    s.src=XL_SRC;s.integrity=XL_SRI;s.crossOrigin='anonymous';
+    s.onload=writeHist;
+    s.onerror=function(){s.remove();toast('엑셀 기능을 불러오지 못했어요')};
+    document.head.appendChild(s);
+  };
+  function writeHist(){
+    var list=histView.slice().reverse().sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:0});
+    if(!list.length)return;
+    var rows=[['날짜','요일','거래처','품목','메모','완료']];
+    list.forEach(function(o){
+      rows.push([o.date,DAYS[new Date(o.date+'T00:00:00').getDay()],o.company||'',(o.lines||[]).join(' / '),o.memo||'',o.done?'완료':'']);
+    });
+    var ws=XLSX.utils.aoa_to_sheet(rows);
+    ws['!cols']=[{wch:12},{wch:6},{wch:32},{wch:50},{wch:26},{wch:7}];
+    var wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'주문내역');
+    var a=list[0].date,b=list[list.length-1].date;
+    var q=document.getElementById('histSearch').value.trim();
+    XLSX.writeFile(wb,'주문내역_'+a+(a===b?'':'_'+b)+(q?'_검색':'')+'.xlsx');
+    toast((q?'검색 결과 ':'')+list.length+'건 저장했어요');
+  }
+
 
   // BLEND
   function renderBlends(){
     var list=document.getElementById('blend-list');
+    if(!blendsReady){list.innerHTML=LOADING;return}
     var bq=(document.getElementById('blendSearch')?document.getElementById('blendSearch').value.toLowerCase():'');
     var bdata=bq?blends.filter(function(b){return b.name.toLowerCase().indexOf(bq)>=0||(b.client||'').toLowerCase().indexOf(bq)>=0}):blends;
     if(!bdata.length){list.innerHTML='<div class="empty"><div class="empty-ic">☕</div><div class="empty-txt">'+(bq?'검색 결과가 없어요':'블렌드가 없어요')+'</div></div>';return}
@@ -1046,11 +1197,17 @@ function startApp(cfg) {
     }).join('');
   }
   window.renderBlends=renderBlends;
+  function fillBlendClients(){
+    loadCompanies().then(function(){
+      document.getElementById('bl-cl-list').innerHTML=Object.keys(companies).filter(function(n){return companies[n].c})
+        .sort(function(a,b){return a.localeCompare(b,'ko')}).map(function(n){return'<option value="'+esc(n)+'">'}).join('');
+    });
+  }
   window.openAddBlend=function(){
     editBlendId=null;
     document.getElementById('blend-title').textContent='블렌드 추가';
     document.getElementById('bl-name').value='';document.getElementById('bl-client').value='';document.getElementById('bl-memo').value='';
-    document.getElementById('bl-cl-list').innerHTML=clients.map(function(c){return'<option value="'+esc(c.name)+'">'}).join('');
+    fillBlendClients();
     initRatioRows([{bean:'',pct:''},{bean:'',pct:''},{bean:'',pct:''},{bean:'',pct:''}]);
     document.getElementById('blendModal').classList.add('show');
   };
@@ -1059,7 +1216,7 @@ function startApp(cfg) {
     editBlendId=id;
     document.getElementById('blend-title').textContent='블렌드 수정';
     document.getElementById('bl-name').value=b.name||'';document.getElementById('bl-client').value=b.client||'';document.getElementById('bl-memo').value=b.memo||'';
-    document.getElementById('bl-cl-list').innerHTML=clients.map(function(c){return'<option value="'+esc(c.name)+'">'}).join('');
+    fillBlendClients();
     initRatioRows(b.ratios.length?b.ratios:[{bean:'',pct:''},{bean:'',pct:''},{bean:'',pct:''},{bean:'',pct:''}]);
     document.getElementById('blendModal').classList.add('show');
   };
